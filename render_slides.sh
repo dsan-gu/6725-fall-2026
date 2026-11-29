@@ -14,7 +14,7 @@ week_files=(
   "week-10-a2a-and-agent-primitives"
   "week-11-identity-policy-guardrails"
   "week-12-tokenomics-semantic-layer"
-  "week-13-ai-ethics"
+  "week-13-finetuning-and-responsible-ai"
 )
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

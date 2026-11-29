@@ -1,4 +1,4 @@
-# Week 13: AI Ethics and Responsible AI
+# Week 13: Fine-tuning, Responsible AI, and the Course Close
 
 <p class="deck-actions"><a href="../assets/html/week13.html" target="_blank">Open slides full screen &rarr;</a></p>
 

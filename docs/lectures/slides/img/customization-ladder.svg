@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 480" width="1080" height="480">
+<defs>
+<marker id="cl-ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+  <polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/>
+</marker>
+<marker id="cl-arA" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+  <polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/>
+</marker>
+</defs>
+<rect width="1080" height="480" fill="white"/>
+
+<!-- Top axis label -->
+<text x="60" y="34" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#6b7280">LOWEST EFFORT / FASTEST ITERATION</text>
+<line x1="315" y1="30" x2="775" y2="30" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#cl-ar)"/>
+<text x="1020" y="34" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#6b7280" text-anchor="end">HIGHEST COST / DEEPEST CHANGE</text>
+
+<!-- Step 1: Prompting -->
+<rect x="40" y="60" width="230" height="295" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="155" y="92" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">1. PROMPTING</text>
+<text x="155" y="113" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle">Weeks 1 and 5</text>
+<line x1="60" y1="126" x2="250" y2="126" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="155" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Weights: frozen</text>
+<text x="155" y="180" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">Write clear instructions,</text>
+<text x="155" y="198" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">examples, and schemas</text>
+<text x="155" y="232" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#111827" text-anchor="middle">Solves:</text>
+<text x="155" y="250" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">task framing, output</text>
+<text x="155" y="266" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">structure, quick wins</text>
+<rect x="65" y="295" width="180" height="40" rx="6" fill="white" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="155" y="313" font-family="Courier, monospace" font-size="11" fill="#111827" text-anchor="middle">Data: 0-10 examples</text>
+<text x="155" y="328" font-family="Courier, monospace" font-size="11" fill="#6b7280" text-anchor="middle">Time: minutes to hours</text>
+
+<line x1="270" y1="205" x2="294" y2="205" stroke="#6b7280" stroke-width="1.8" marker-end="url(#cl-ar)"/>
+
+<!-- Step 2: RAG + Tools -->
+<rect x="302" y="60" width="230" height="295" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="417" y="92" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">2. RAG AND TOOLS</text>
+<text x="417" y="113" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle">Weeks 3, 4, 6, 12</text>
+<line x1="322" y1="126" x2="512" y2="126" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="417" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Weights: frozen</text>
+<text x="417" y="180" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">Fetch documents, rows,</text>
+<text x="417" y="198" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">or graph facts per query</text>
+<text x="417" y="232" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#111827" text-anchor="middle">Solves:</text>
+<text x="417" y="250" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">missing, private, or</text>
+<text x="417" y="266" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">changing FACTS + citations</text>
+<rect x="327" y="295" width="180" height="40" rx="6" fill="white" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="417" y="313" font-family="Courier, monospace" font-size="11" fill="#111827" text-anchor="middle">Data: your corpus/DB</text>
+<text x="417" y="328" font-family="Courier, monospace" font-size="11" fill="#6b7280" text-anchor="middle">Time: days</text>
+
+<line x1="532" y1="205" x2="556" y2="205" stroke="#b45309" stroke-width="2" marker-end="url(#cl-arA)"/>
+
+<!-- Step 3: Fine-Tuning (Highlighted) -->
+<rect x="564" y="60" width="242" height="295" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2.5"/>
+<text x="685" y="92" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">3. FINE-TUNING</text>
+<text x="685" y="113" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#b45309" text-anchor="middle">Today (Part 1)</text>
+<line x1="584" y1="126" x2="786" y2="126" stroke="#fde68a" stroke-width="1.5"/>
+<text x="685" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Weights: adapter updated</text>
+<text x="685" y="180" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle">Train on curated pairs so</text>
+<text x="685" y="198" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle">a small model acts right</text>
+<text x="685" y="232" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#b45309" text-anchor="middle">Solves:</text>
+<text x="685" y="250" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">BEHAVIOR: tone, strict format,</text>
+<text x="685" y="266" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">domain syntax, cheaper routing</text>
+<rect x="595" y="295" width="180" height="40" rx="6" fill="white" stroke="#b45309" stroke-width="1.2"/>
+<text x="685" y="313" font-family="Courier, monospace" font-size="11" fill="#111827" text-anchor="middle">Data: 500-50k pairs</text>
+<text x="685" y="328" font-family="Courier, monospace" font-size="11" fill="#b45309" text-anchor="middle">Time: days to weeks</text>
+
+<line x1="806" y1="205" x2="830" y2="205" stroke="#6b7280" stroke-width="1.8" marker-end="url(#cl-ar)"/>
+
+<!-- Step 4: Pre-training -->
+<rect x="838" y="60" width="202" height="295" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="939" y="92" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">4. PRE-TRAINING</text>
+<text x="939" y="113" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle">Frontier labs only</text>
+<line x1="858" y1="126" x2="1020" y2="126" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="939" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Weights: all trained</text>
+<text x="939" y="180" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">Build a base model</text>
+<text x="939" y="198" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">from raw corpora</text>
+<text x="939" y="232" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#111827" text-anchor="middle">Solves:</text>
+<text x="939" y="250" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">new languages, raw</text>
+<text x="939" y="266" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">modalities, full ownership</text>
+<rect x="854" y="295" width="170" height="40" rx="6" fill="white" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="939" y="313" font-family="Courier, monospace" font-size="11" fill="#111827" text-anchor="middle">Data: trillions tokens</text>
+<text x="939" y="328" font-family="Courier, monospace" font-size="11" fill="#6b7280" text-anchor="middle">Time: months, $M+</text>
+
+<!-- Bottom takeaway bar -->
+<rect x="110" y="385" width="860" height="68" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.8"/>
+<text x="540" y="413" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e40af" text-anchor="middle">THE 100-LEVEL RULE: RAG IS AN OPEN-BOOK EXAM; FINE-TUNING IS MUSCLE MEMORY</text>
+<text x="540" y="436" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#111827" text-anchor="middle">Use RAG when the model lacks facts. Use fine-tuning when the model knows the facts and still acts or formats wrong -- or costs too much.</text>
+</svg>

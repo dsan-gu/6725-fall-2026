@@ -1,0 +1,501 @@
+---
+title: "Week 13: Fine-Tuning, Responsible AI, and the Course Close"
+subtitle: "Applied Generative AI for AI Developers"
+author: "Amit Arora"
+format:
+  revealjs:
+    theme: custom.scss
+    slide-number: "c/t"
+    show-slide-number: all
+    transition: fade
+    background-transition: fade
+    highlight-style: ayu-mirage
+    code-copy: true
+---
+
+## Agenda {.smaller}
+
+Two topics finish the technical arc before next week's project presentations:
+
+- **Part 1: Fine-tuning at the 100 level** -- when to prompt, retrieve, or
+  fine-tune; how post-training turns a base model into an assistant; how
+  Low-Rank Adaptation (LoRA) and Quantized LoRA (QLoRA) fit on one GPU;
+  multi-adapter serving; data curation; alignment; and failure modes
+- **Part 2: Responsible AI, law, and governance** -- where harm enters the
+  pipeline, bias and slice evals, privacy and memorization, copyright,
+  dual-use and open-weight risks, energy and water cost, regulation, and
+  system cards
+- **Closing the loop** -- the full 13-week architecture on one page, plus
+  what to bring to Week 14's final presentations
+
+# Part 1: Fine-Tuning at the 100 Level
+
+## Where Week 12 Left Us {.smaller}
+
+- Week 12 showed that routing routine traffic from a frontier API to a small
+  open-weight model cuts cost-per-task by an order of magnitude
+- Out of the box, a 4B or 8B model often misses strict schemas, domain
+  shorthand, or subtle tool-calling rules
+- **Fine-tuning** closes that gap: you take open weights someone else spent
+  millions pre-training and update a thin slice of parameters on examples
+  from your own task
+- Result: frontier-grade quality on one narrow job, running at small-model
+  speed and small-model cost inside your own virtual private cloud (VPC)
+
+## The Customization Ladder
+
+![](img/customization-ladder.svg){height=435 fig-align="center"}
+
+## Prompting vs RAG vs Fine-Tuning {.smaller}
+
+| Question | Prompting | RAG + Tools | Fine-Tuning |
+|----------|-----------|-------------|-------------|
+| **What changes?** | Words in the context window | Facts fetched per request | Model weights (or an adapter) |
+| **Fixes missing facts?** | Only what fits in the prompt | **Yes** -- fresh and citable | **No** -- bakes stale snapshots |
+| **Fixes style / strict format?** | Up to a point; burns input tokens | No | **Yes** -- internalizes habits |
+| **Cuts per-call token cost?** | No; long prompts raise the bill | No; chunks add input tokens | **Yes** -- shorter prompts, smaller model |
+| **Data to start** | 0 to 10 examples | Your document or SQL store | 500 to 50,000 curated pairs |
+| **Update cycle** | Edit a string, redeploy | Re-index new documents | Re-train, re-eval, re-deploy |
+
+::: {.idea-callout}
+Production systems stack the rows: fine-tune a small model to speak your
+schema and call your tools, then feed it fresh facts through RAG at runtime.
+:::
+
+## How a Base Model Becomes an Assistant
+
+![](img/post-training-pipeline.svg){height=430 fig-align="center"}
+
+## Why Full Fine-Tuning Hurts {.smaller}
+
+Suppose you want to update every parameter of an 8-billion-parameter model in
+16-bit precision (`bf16`, 2 bytes per parameter):
+
+| In GPU memory | Math | Footprint |
+|---------------|------|-----------|
+| Model weights | 8B x 2 bytes | ~16 GB |
+| Gradients (one per weight) | 8B x 2 bytes | ~16 GB |
+| Adam optimizer states (fp32 momentum + variance) | 8B x 8 bytes | ~64 GB |
+| Activations (depends on batch size and length) | variable | 10 to 40+ GB |
+
+- One 8B training run crosses **100 GB of GPU memory** before you process a
+  long sequence -- multi-GPU territory for a model that *serves* on a laptop
+- Worse: ten fine-tuned variants for ten teams mean storing and hosting ten
+  separate 16 GB checkpoints
+
+## Parameter-Efficient Fine-Tuning (PEFT) {.smaller}
+
+**Parameter-Efficient Fine-Tuning (PEFT)** freezes the pre-trained weights
+and trains a tiny side attachment instead:
+
+- **Adapter layers** (2019): insert small bottleneck layers inside each
+  transformer block; works well, adds a bit of inference latency
+- **Prompt tuning and prefix tuning** (2021): prepend learnable continuous
+  vectors ("soft prompts") to inputs or attention keys; cheap, lower ceiling
+- **Low-Rank Adaptation -- LoRA** (Hu et al., 2021): learn a low-rank update
+  *parallel* to existing weight matrices, then add the outputs together
+- LoRA won in practice for one reason: **after training, you can add the
+  update straight into the base matrix** -- zero extra layers, zero extra
+  latency at serving time
+
+## LoRA: Freeze the Giant, Train the Bypass
+
+![](img/lora-architecture.svg){height=445 fig-align="center"}
+
+## Reading the Four LoRA Knobs {.smaller}
+
+Every LoRA config exposes the same four parameters:
+
+| Knob | Typical value | What it controls |
+|------|---------------|------------------|
+| `r` (rank) | `8`, `16`, `32`, `64` | Width of the bottleneck (`A` is `d x r`, `B` is `r x k`). Higher `r` adds capacity and memory; `16` handles most narrow tasks |
+| `lora_alpha` | `16` or `32` (often `2 * r`) | Scaling multiplier (`alpha / r`) applied to `BAx` so adapter updates stay balanced when you try a new rank |
+| `target_modules` | Attention + multi-layer perceptron (MLP) | Which linear layers get adapters (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`) |
+| `lora_dropout` | `0.0` to `0.05` | Zeros random adapter activations during training to curb overfitting on small datasets |
+
+- Initialize `A` with small random noise and `B` with **all zeros**: on step
+  0 of training, `BA = 0`, so the model starts identical to the base model
+- Variant worth knowing: **DoRA** (Weight-Decomposed Low-Rank Adaptation)
+  splits weight magnitude from direction before applying LoRA, squeezing
+  extra accuracy out of small ranks
+
+## QLoRA: Fitting an 8B Run on One GPU {.smaller}
+
+**Quantized Low-Rank Adaptation (QLoRA)** (Dettmers et al., 2023) combines
+Week 2's quantization with LoRA:
+
+- **4-bit NormalFloat (`NF4`)**: compress frozen base weights $W_0$ from 16
+  bits to 4 bits using quantiles suited to bell-shaped neural weights (16 GB
+  drops to ~4.5 GB)
+- **16-bit adapters**: keep `A` and `B` in `bf16`; during the forward pass,
+  dequantize blocks of $W_0$ on the fly, compute gradients, and update *only*
+  `A` and `B`
+- **Double quantization**: quantize the quantization scale factors themselves
+  to save another ~0.4 bits per parameter
+- **Paged optimizers**: offload optimizer memory spikes to CPU RAM through
+  CUDA unified memory instead of crashing with out-of-memory (`OOM`) errors
+
+::: {.def-callout}
+Result: an 8B model fine-tunes inside **12 to 16 GB of VRAM** -- a single
+AWS `g5.xlarge` / `g6.xlarge` GPU, or a free Colab T4.
+:::
+
+## Serving Adapters: Merge One, or Swap Many {.smaller}
+
+Training produces a 30 to 150 MB folder of adapter weights. You pick one of
+two ways to serve it:
+
+:::: {.columns}
+::: {.column width="48%"}
+### Path A: Merge and Serve
+
+- Compute $W = W_0 + BA$ offline and save a standard checkpoint
+- Serve on vLLM, SGLang, or Ollama (after GGUF conversion)
+- **Zero latency overhead** -- matrix shapes match the original base model
+- Best when one application owns the whole endpoint
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+### Path B: Multi-Adapter Swapping
+
+- Load frozen $W_0$ **once** into GPU memory in vLLM (`--enable-lora`)
+- Keep dozens of LoRA adapters in RAM or disk; pass `model="sql-adapter"` or
+  `model="billing-codes"` per API request
+- vLLM batches requests across different adapters in the same forward pass
+- Best when one GPU pool serves many teams or per-customer customizations
+:::
+::::
+
+## Data Wins or Loses the Run {.smaller}
+
+Supervised Fine-Tuning (SFT) trains on conversation records in the base
+model's exact chat template:
+
+```json
+{"messages": [
+  {"role": "system", "content": "Extract ICD-10 billing codes as JSON."},
+  {"role": "user", "content": "Pt presents with acute frontal sinusitis, initial."},
+  {"role": "assistant", "content": "{\"codes\": [{\"icd10\": \"J01.10\", \"type\": \"acute\"}]}"}
+]}
+```
+
+- **500 to 2,000 clean, expert-checked rows** beat 50,000 scraped noisy rows;
+  bad labels write bad habits straight into the weights
+- **Mine your Week 7 traces**: production turns where a frontier model (or a
+  human editor) nailed the answer make the highest-signal training set
+- **Synthetic distillation**: generate candidate answers with a strong
+  teacher model, filter them with deterministic checks, and verify the
+  teacher's terms of service permit training (Week 12)
+- **Lock your eval split first**: hold out 100 to 300 test cases *before*
+  generating or augmenting training rows
+
+## Code: A QLoRA Run in 20 Lines {.smaller}
+
+```python
+from datasets import load_dataset
+from trl import SFTConfig, SFTTrainer
+from unsloth import FastLanguageModel
+
+model, tokenizer = FastLanguageModel.from_pretrained(
+    model_name="Qwen/Qwen3-8B",
+    max_seq_length=2048,
+    load_in_4bit=True,  # NF4 base weights (QLoRA)
+)
+model = FastLanguageModel.get_peft_model(
+    model,
+    r=16,
+    lora_alpha=32,
+    lora_dropout=0.0,
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+)
+trainer = SFTTrainer(
+    model=model,
+    processing_class=tokenizer,
+    train_dataset=load_dataset("json", data_files="train.jsonl", split="train"),
+    args=SFTConfig(output_dir="out", per_device_train_batch_size=4, max_steps=300, learning_rate=2e-4),
+)
+trainer.train()
+```
+
+## Beyond Imitation: RLHF, DPO, and GRPO {.smaller}
+
+SFT teaches a model to imitate good examples. Stage 3 teaches it to prefer
+better answers over plausible bad ones -- and to reason step by step:
+
+| Method | Training data | How it works (100 level) | Best for |
+|--------|---------------|--------------------------|----------|
+| **RLHF** (Reinforcement Learning from Human Feedback) | Human rankings (`A > B`) | Fit a separate **reward model** to human scores, then tune the LLM against that reward model | Frontier-lab safety and chat tone; heavy to run (multiple models in memory) |
+| **DPO** (Direct Preference Optimization) | `(prompt, chosen, rejected)` triples | Closed-form loss pushes `chosen` probability up and `rejected` down -- **no separate reward model** | Fixing tone, verbosity, sycophancy, or refusal boundaries on one GPU |
+| **GRPO** (Group Relative Policy Optimization) | Prompts + a **verifiable checker** | Sample $G$ completions per prompt, score each with code (unit test, SQL execution, math answer), reinforce traces above the group average | Reasoning models (DeepSeek-R1 style), code generation, and tool-use accuracy |
+
+## How Fine-Tuning Goes Wrong {.smaller}
+
+Four failure modes recur when teams ship fine-tuned models:
+
+1. **Catastrophic forgetting**: the model scores 96% on your narrow JSON
+   benchmark and loses its ability to answer basic follow-up questions --
+   mitigate with LoRA (small `r`), lower learning rates, and mixing 5-10%
+   general instruction data into your training set
+2. **Overfitting to surface quirks**: if every positive training row happens
+   to be three sentences long, the model learns sentence count instead of the
+   task
+3. **Baking mutable facts into weights**: product prices or policy rules put
+   into SFT data go stale the week after training -- keep facts in RAG
+4. **Stripping safety alignment**: even benign SFT on a few hundred examples
+   can weaken a base model's refusal behavior -- run safety evals alongside
+   task evals before deploying
+
+## Tooling: Where You Run This {.smaller}
+
+- **Open-source Python stack**:
+  - [Hugging Face PEFT](https://huggingface.co/docs/peft/index) + [TRL](https://huggingface.co/docs/trl/index): the reference library pair for LoRA, QLoRA, SFT, DPO, and GRPO
+  - [Unsloth](https://docs.unsloth.ai/): custom Triton kernels over PEFT/TRL; ~2x faster training and ~60% less VRAM on single GPUs
+  - [Axolotl](https://docs.axolotl.ai/) and [torchtune](https://docs.pytorch.org/torchtune/): YAML-driven multi-GPU runs without boilerplate scripts
+- **Managed fine-tuning APIs** (upload JSONL, pay per training token + per inference token): OpenAI Fine-Tuning (SFT, DPO, reinforcement fine-tuning), Amazon Bedrock Model Customization, Vertex AI, Together AI, Fireworks
+- **Optional practice repo**: `gu-dsan6725/unsloth-finetune-ec2` walks a full QLoRA run on an EC2 GPU from raw dataset to before/after evaluation
+
+# Part 2: Responsible AI, Law, and Governance
+
+## Why Developers Own This
+
+![](img/bias-pipeline.svg){height=430 fig-align="center"}
+
+## Bias Enters Every Stage {.smaller}
+
+- **Pre-training corpora**: web text over-represents English, wealthy
+  regions, and majority demographics while encoding historical stereotypes
+- **Post-training and Part 1 fine-tuning**: rater instructions encode value
+  choices, and fine-tuning on historical company decisions (past hires, past
+  loan approvals, past triage notes) trains the model to **automate yesterday's
+  bias**
+- **Retrieval and prompts**: a RAG corpus missing Spanish policy documents
+  gives worse answers to Spanish-speaking users even with an unbiased model
+- **Tool and routing logic**: a cheap router model that misclassifies dialect
+  or non-native phrasing sends whole user groups down degraded paths
+
+## Measuring Fairness: Slice Your Evals {.smaller}
+
+Week 8 taught one rule on Meru's router table: *read the rows, never stop at
+the overall mean*. Fairness engineering applies that exact rule to people:
+
+- **Disaggregated evaluation**: break your Week 7 accuracy, refusal, and
+  latency metrics down by language, region, age, gender, or account tier; a
+  94% aggregate score can hide a 62% score on a minority slice
+- **Competing definitions**: *demographic parity* (equal selection rates),
+  *equalized odds* (equal false-positive and false-negative rates across
+  groups), and *calibration* cannot all hold at once when base rates differ
+  -- pick the right criterion for the domain with legal and domain leads, and
+  write the choice down
+- **Consequential domains**: employment, credit, housing, insurance, and
+  healthcare carry binding civil-rights and anti-discrimination statutes
+  whether a human or a neural network made the call
+
+## Privacy: Memorization and Live Prompts {.smaller}
+
+Personal data touches an LLM system on two clocks:
+
+- **Training clock**: models can memorize and regurgitate rare strings from
+  pre-training or SFT sets (phone numbers, patient notes, API keys). Never
+  fine-tune shared weights on unredacted customer records -- a multi-tenant
+  model has no row-level access control inside its weights
+- **Inference clock**: live prompts, RAG chunks, and Week 7 OTel spans carry
+  Personally Identifiable Information (PII). Where do prompts go? Does the
+  vendor log them for abuse review or retain them for 30 days?
+- **Statutes that bind**: General Data Protection Regulation (GDPR), Health
+  Insurance Portability and Accountability Act (HIPAA, requiring a Business
+  Associate Agreement), Family Educational Rights and Privacy Act (FERPA)
+- **Engineering controls**: PII redaction before the model and before trace
+  export (Week 11), Zero-Data-Retention (ZDR) enterprise endpoints, or
+  self-hosted open weights inside your VPC (Week 12)
+
+## Copyright and Data Provenance {.smaller}
+
+Three separate legal questions sit underneath every GenAI launch:
+
+1. **Training inputs**: does training on copyrighted books, articles, or code
+   qualify as fair use? Courts in the US and Europe are splitting on facts
+   (transformative statistical learning vs market substitution and pirated
+   shadow libraries); several cases remain active in 2026
+2. **Generated outputs**: verbatim or near-verbatim regurgitation of a
+   protected work creates infringement exposure; major API vendors offer
+   **copyright indemnification**, provided you keep their safety filters and
+   citation tools enabled
+3. **Ownership of AI output**: the US Copyright Office registers works with
+   meaningful **human authorship** -- raw, unedited model outputs receive no
+   copyright protection of their own
+
+::: {.hot-callout}
+Check two things before launch: your base model's training-data posture, and
+whether your fine-tuning dataset contains third-party text or copyleft code
+you lack rights to train on.
+:::
+
+## Dual-Use and the Open-Weight Asymmetry {.smaller}
+
+- **Scale lowers the cost of old attacks**: tailored spear-phishing, synthetic
+  voice fraud, automated vulnerability discovery, disinformation campaigns
+- **Provider controls** (refusal training, classifier monitors, account bans)
+  catch generic abuse on hosted APIs; they know nothing about *your*
+  application's business logic
+- **The open-weight asymmetry**: Part 1's QLoRA script cuts both ways. Anyone
+  holding open weights can fine-tune away refusal training on a few hundred
+  examples for a few dollars on a rented GPU
+- **Developer duty**: threat-model your own endpoints -- rate limits,
+  composite identity (Week 11), spend caps, audit logs, and abuse alerts
+
+## When Errors Become Actions {.smaller}
+
+A chat model that hallucinates wastes a reader's time. An agent that
+hallucinates calls tools with real side effects:
+
+- **Failure chain**: indirect prompt injection in an untrusted email or PDF
+  -> hijacked tool call -> irreversible external action (payment wired, file
+  deleted, customer emailed)
+- **Accountability**: "the model decided to call `issue_refund`" never shifts
+  liability away from the organization operating the agent
+- **Earn autonomy in tiers**:
+  1. **Read-only copilot** (drafts and cites; human executes)
+  2. **Recommend-and-approve** (stages tool calls behind a Human-in-the-Loop
+     gate)
+  3. **Bounded autonomy** (executes inside Week 9 sandboxes and Week 11 Cedar
+     policy caps, such as `amount_usd <= 200`, with full trajectory logging)
+
+## Compute, Electricity, and Water {.smaller}
+
+- Frontier pre-training grabs headlines, yet **aggregate inference** across
+  millions of daily requests now accounts for the larger share of lifetime
+  compute, grid electricity, and data-center cooling water
+- Reasoning models and multi-agent fan-out multiply tokens -- and joules --
+  per user click
+- **Good cost engineering is good environmental engineering**: every lever
+  from Weeks 2 and 12 cuts energy per task alongside dollars per task:
+  - Right-size the model (a fine-tuned 8B model uses a fraction of a frontier
+    model's Watt-hours per call)
+  - Cache prefixes and frequent answers
+  - Quantize weights (`FP8` / `INT4`) and batch non-urgent jobs
+
+## Regulation and Standards in 2026 {.smaller}
+
+- **European Union AI Act** (phased enforcement across 2025--2027):
+  - *Prohibited*: social scoring, manipulative biometric categorization
+  - *High-risk* (employment, credit, education, healthcare, critical
+    infrastructure): mandatory risk management, data governance, human
+    oversight, accuracy/slice reporting, and technical logs
+  - *General-Purpose AI (GPAI)*: training-data summaries, copyright policy,
+    and systemic-risk evaluations for top-compute models
+- **United States**: enforcement under existing law by the Federal Trade
+  Commission (FTC, deceptive claims and unfair practices) and Equal
+  Employment Opportunity Commission (EEOC, hiring tools), alongside state
+  laws in Colorado, California, Texas, and New York City
+- **Standards regulators recognize**: **NIST AI Risk Management Framework
+  (RMF)** (*Govern, Map, Measure, Manage*) and **ISO/IEC 42001**
+
+::: {.def-callout}
+Every framework asks for the same artifacts on audit day: documented purpose,
+golden-set and slice evals, guardrail configs, and trace logs.
+:::
+
+## System Cards: Document What You Ship {.smaller}
+
+A **model card** (Mitchell et al., 2019) documents one model checkpoint. A
+**system card** documents the complete application -- prompts, retrievers,
+tools, policies, and humans in the loop:
+
+| Section | Question your README or system card should answer |
+|---------|---------------------------------------------------|
+| **1. Intended & out-of-scope use** | Who uses this system, for what decision, and what decisions stay off-limits? |
+| **2. Models & data provenance** | Which frontier or open-weight models, RAG corpora, and SFT sets power it -- under what licenses? |
+| **3. Eval results (with slices)** | How did it score on your golden set, broken out across key user slices and edge cases? |
+| **4. Identity, policy & rails** | What bounds tool scopes (OBO, Cedar rules, PII scrubbing, injection rails)? |
+| **5. Human oversight & fallback** | Which actions pause for human approval, and what happens when a model or rail fails? |
+| **6. Known limits & monitoring** | Where does the system still fail, and what production trace alerts watch it? |
+
+## Three Cases: You Make the Call {.smaller}
+
+For each incident, name **(a)** the pipeline stage that failed and **(b)**
+the control from this semester that prevents it:
+
+:::: {.columns}
+::: {.column width="32%"}
+### 1. The Advising Bot
+
+A university ships a RAG advising bot. Retrieval pulls a 2022 catalog PDF;
+the bot tells a senior a required seminar is optional, and the student misses
+May graduation.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="32%"}
+### 2. The Resume Screener
+
+A firm QLoRA-tunes an 8B model on ten years of historical recruiter pass/fail
+decisions. Overall F1 hits 0.89, yet the model rejects qualified applicants
+from two women's colleges at twice the rate.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="32%"}
+### 3. The Invoice Agent
+
+An accounts-payable agent reads PDF invoices and calls `send_wire()`. A
+vendor embeds white-on-white text in a PDF changing the routing number; the
+agent wires $48,000 out.
+:::
+::::
+
+# Closing the Loop: Weeks 1 to 14
+
+## Thirteen Weeks, One Stack
+
+![](img/course-arc-fall2026.svg){height=445 fig-align="center"}
+
+## Four Habits That Outlast Every Model Release {.smaller}
+
+Model names, context ceilings, and agent frameworks churn every six months.
+Four habits from this semester stay useful regardless of what ships next:
+
+1. **Inspect the wire; do not take abstractions on faith** -- read the raw
+   prompt array, the JSON-RPC frame, the OAuth token claims, and the OTel
+   span tree
+2. **Measure before and after every change** -- a 100-row golden set with
+   slice metrics, latency percentiles, and cost-per-task beats every
+   leaderboard and every vibe check
+3. **Put hard rules outside the prompt** -- prompts express intent; sandboxes
+   (Week 9), composite identity and Cedar policies (Week 11), and semantic
+   layers (Week 12) enforce boundaries in code
+4. **Climb the complexity ladder on evidence** -- start with one clear
+   prompt, add RAG for facts, add an agent loop when steps depend on
+   observations, and fine-tune when evals and tokenomics prove the case
+
+## Next Week (Dec 8): Final Project Presentations {.smaller}
+
+- **Submission rules** (`syllabus.md`): final projects carry **40% of the
+  course grade** and have **no late grace period** -- commit and push with
+  the exact commit message `final-submission` before the deadline
+- **What a strong presentation covers**:
+  1. **The problem and user**: why an LLM or agent belongs here at all
+  2. **End-to-end demo**: live, with a recorded backup video ready
+  3. **Architecture**: which layers from the course stack you used -- and
+     which you chose to leave out
+  4. **Numbers**: eval scores on your test set, latency, and cost-per-task
+  5. **Honesty**: one real failure trace you caught, plus your guardrails and
+     system-card mitigations
+
+## References {.smaller .scrollable}
+
+**Part 1: Fine-Tuning and Post-Training**
+
+- [LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)](https://arxiv.org/abs/2106.09685) · [DoRA (Liu et al., 2024)](https://arxiv.org/abs/2402.09353)
+- [QLoRA: Efficient Finetuning of Quantized LLMs (Dettmers et al., 2023)](https://arxiv.org/abs/2305.14314)
+- [Direct Preference Optimization -- DPO (Rafailov et al., 2023)](https://arxiv.org/abs/2305.18290) · [DeepSeekMath / GRPO (Shao et al., 2024)](https://arxiv.org/abs/2402.03300) · [DeepSeek-R1 (2025)](https://arxiv.org/abs/2501.12948)
+- [Hugging Face PEFT Docs](https://huggingface.co/docs/peft/index) · [TRL Docs](https://huggingface.co/docs/trl/index) · [Unsloth Docs](https://docs.unsloth.ai/) · [torchtune](https://docs.pytorch.org/torchtune/)
+
+**Part 2: Responsible AI, Law, and Governance**
+
+- [NIST AI Risk Management Framework (AI RMF 1.0 & GenAI Profile)](https://www.nist.gov/itl/ai-risk-management-framework)
+- [Regulation (EU) 2024/1689 -- EU AI Act (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- [US Copyright Office: Copyright and Artificial Intelligence Reports](https://www.copyright.gov/ai/)
+- [Model Cards for Model Reporting (Mitchell et al., 2019)](https://arxiv.org/abs/1810.03993)
+- [OWASP Top 10 for LLM and GenAI Applications](https://genai.owasp.org/)
+- [Training Data Extraction from LLMs (Carlini et al., 2021)](https://arxiv.org/abs/2012.07805) · [Fine-Tuning Aligned LLMs Compromises Safety (Qi et al., 2023)](https://arxiv.org/abs/2310.03693)

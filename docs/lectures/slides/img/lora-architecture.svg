@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="1080" height="500">
+<defs>
+<marker id="lr-ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+  <polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/>
+</marker>
+<marker id="lr-arA" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+  <polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/>
+</marker>
+</defs>
+<rect width="1080" height="500" fill="white"/>
+
+<!-- Left half: Diagram of Frozen Base + LoRA Bypass -->
+<text x="315" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">INSIDE ONE TRANSFORMER LAYER</text>
+
+<!-- Output sum node -->
+<circle cx="315" cy="82" r="22" fill="#fffbeb" stroke="#b45309" stroke-width="2.2"/>
+<text x="315" y="89" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#b45309" text-anchor="middle">+</text>
+<text x="352" y="87" font-family="Courier, monospace" font-size="13" fill="#111827">h = W0(x) + B(A(x))</text>
+
+<!-- Frozen W0 block -->
+<rect x="80" y="160" width="210" height="190" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="185" y="205" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">FROZEN WEIGHTS W0</text>
+<text x="185" y="232" font-family="Courier, monospace" font-size="12.5" fill="#374151" text-anchor="middle">4096 x 4096</text>
+<text x="185" y="254" font-family="Courier, monospace" font-size="12" fill="#6b7280" text-anchor="middle">16,777,216 params</text>
+<rect x="115" y="276" width="140" height="28" rx="5" fill="white" stroke="#6b7280" stroke-width="1.2"/>
+<text x="185" y="295" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#6b7280" text-anchor="middle">NO GRADIENTS</text>
+<text x="185" y="328" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">16-bit (LoRA) or 4-bit (QLoRA)</text>
+
+<!-- LoRA B block (up-projection) -->
+<polygon points="380,155 510,155 475,220 415,220" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="445" y="182" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">Matrix B (up)</text>
+<text x="445" y="202" font-family="Courier, monospace" font-size="11.5" fill="#111827" text-anchor="middle">16 x 4096</text>
+
+<!-- Rank bottleneck -->
+<rect x="415" y="238" width="60" height="32" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+<text x="445" y="259" font-family="Courier, monospace" font-size="12.5" font-weight="bold" fill="#111827" text-anchor="middle">r = 16</text>
+<text x="530" y="258" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#b45309">tiny bottleneck</text>
+
+<!-- LoRA A block (down-projection) -->
+<polygon points="415,288 475,288 510,353 380,353" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="445" y="322" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">Matrix A (down)</text>
+<text x="445" y="341" font-family="Courier, monospace" font-size="11.5" fill="#111827" text-anchor="middle">4096 x 16</text>
+
+<!-- Input vector x -->
+<rect x="195" y="410" width="240" height="48" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="315" y="439" font-family="Courier, monospace" font-size="13.5" font-weight="bold" fill="#111827" text-anchor="middle">Input activation x (4096)</text>
+
+<!-- Arrows for forward pass -->
+<line x1="255" y1="410" x2="195" y2="356" stroke="#6b7280" stroke-width="1.8" marker-end="url(#lr-ar)"/>
+<line x1="375" y1="410" x2="435" y2="358" stroke="#b45309" stroke-width="2" marker-end="url(#lr-arA)"/>
+<line x1="445" y1="288" x2="445" y2="274" stroke="#b45309" stroke-width="2" marker-end="url(#lr-arA)"/>
+<line x1="445" y1="238" x2="445" y2="224" stroke="#b45309" stroke-width="2" marker-end="url(#lr-arA)"/>
+<line x1="185" y1="160" x2="294" y2="92" stroke="#6b7280" stroke-width="1.8" marker-end="url(#lr-ar)"/>
+<line x1="445" y1="155" x2="336" y2="92" stroke="#b45309" stroke-width="2" marker-end="url(#lr-arA)"/>
+
+<!-- Divider -->
+<line x1="625" y1="30" x2="625" y2="465" stroke="#e5e7eb" stroke-width="2"/>
+
+<!-- Right half: Why It Works & What Happens at Serving -->
+<text x="845" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">WHY EVERYONE USES IT</text>
+
+<!-- Box 1: Parameter math -->
+<rect x="655" y="60" width="385" height="118" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="847" y="88" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">1. TRAIN LESS THAN 1% OF WEIGHTS</text>
+<text x="847" y="113" font-family="Courier, monospace" font-size="12" fill="#111827" text-anchor="middle">Full layer:  4096 x 4096       = 16.78M</text>
+<text x="847" y="133" font-family="Courier, monospace" font-size="12" fill="#111827" text-anchor="middle">LoRA (r=16): 2 x (4096 x 16)   =  0.13M</text>
+<text x="847" y="158" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle">128x fewer trained weights -&gt; tiny optimizer state</text>
+
+<!-- Box 2: QLoRA memory -->
+<rect x="655" y="198" width="385" height="118" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="847" y="226" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">2. QLORA FITS ON ONE GPU</text>
+<text x="847" y="250" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">Pack frozen W0 into 4-bit NormalFloat (NF4);</text>
+<text x="847" y="270" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">keep only A and B in 16-bit for gradients.</text>
+<text x="847" y="295" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#6b7280" text-anchor="middle">An 8B model fine-tunes inside a single 16-24 GB GPU</text>
+
+<!-- Box 3: Serving options -->
+<rect x="655" y="336" width="385" height="122" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.8"/>
+<text x="847" y="364" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e40af" text-anchor="middle">3. TWO SERVING MODES AT DEPLOY TIME</text>
+<text x="847" y="389" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle">Merge: compute W = W0 + BA once -&gt; zero extra latency</text>
+<text x="847" y="411" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle">Swap: host one W0 in vLLM + dozens of ~50 MB adapters,</text>
+<text x="847" y="431" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle">picking the adapter per customer or task on each call</text>
+</svg>

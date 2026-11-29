@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 460" width="1080" height="460">
+<defs>
+<marker id="pt-ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+  <polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/>
+</marker>
+<marker id="pt-arA" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+  <polygon points="0 0, 9 3.5, 0 7" fill="#b45309"/>
+</marker>
+</defs>
+<rect width="1080" height="460" fill="white"/>
+
+<!-- Stage 1: Pre-training -->
+<rect x="35" y="45" width="305" height="315" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="187" y="77" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">STAGE 1: PRE-TRAINING</text>
+<text x="187" y="99" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle">Output: Base Model</text>
+<line x1="55" y1="112" x2="320" y2="112" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="187" y="138" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Data: trillions of web tokens</text>
+<text x="187" y="160" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">Task: predict the next token</text>
+<rect x="55" y="182" width="265" height="106" rx="6" fill="white" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="68" y="204" font-family="Courier, monospace" font-size="10.5" fill="#6b7280">Prompt: "How do I reset my password?"</text>
+<text x="68" y="228" font-family="Courier, monospace" font-size="10.5" fill="#111827">Base model output:</text>
+<text x="68" y="246" font-family="Courier, monospace" font-size="10.5" fill="#374151">"How do I change my email?</text>
+<text x="68" y="264" font-family="Courier, monospace" font-size="10.5" fill="#374151"> How do I delete my account?"</text>
+<text x="187" y="318" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#6b7280" text-anchor="middle">Knows English and facts;</text>
+<text x="187" y="336" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#6b7280" text-anchor="middle">continues documents, not conversations</text>
+
+<line x1="340" y1="200" x2="380" y2="200" stroke="#b45309" stroke-width="2" marker-end="url(#pt-arA)"/>
+
+<!-- Stage 2: SFT -->
+<rect x="388" y="45" width="305" height="315" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2.3"/>
+<text x="540" y="77" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">STAGE 2: SFT (INSTRUCTION)</text>
+<text x="540" y="99" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#b45309" text-anchor="middle">Supervised Fine-Tuning (where LoRA lives)</text>
+<line x1="408" y1="112" x2="673" y2="112" stroke="#fde68a" stroke-width="1.5"/>
+<text x="540" y="138" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Data: (prompt, ideal answer) pairs</text>
+<text x="540" y="160" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">Task: imitate good demonstrations</text>
+<rect x="408" y="182" width="265" height="106" rx="6" fill="white" stroke="#b45309" stroke-width="1.2"/>
+<text x="421" y="204" font-family="Courier, monospace" font-size="10.5" fill="#6b7280">User: "How do I reset my password?"</text>
+<text x="421" y="228" font-family="Courier, monospace" font-size="10.5" fill="#b45309">SFT model output:</text>
+<text x="421" y="246" font-family="Courier, monospace" font-size="10.5" fill="#111827">"1. Open Settings &gt; Security.</text>
+<text x="421" y="264" font-family="Courier, monospace" font-size="10.5" fill="#111827"> 2. Click Reset Password..."</text>
+<text x="540" y="318" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#b45309" text-anchor="middle">Most enterprise fine-tuning</text>
+<text x="540" y="336" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#b45309" text-anchor="middle">starts and stops right here</text>
+
+<line x1="693" y1="200" x2="733" y2="200" stroke="#b45309" stroke-width="2" marker-end="url(#pt-arA)"/>
+
+<!-- Stage 3: Preference & RL -->
+<rect x="741" y="45" width="305" height="315" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="893" y="77" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">STAGE 3: PREFERENCE / RL</text>
+<text x="893" y="99" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#b45309" text-anchor="middle">DPO, RLHF, and GRPO</text>
+<line x1="761" y1="112" x2="1026" y2="112" stroke="#fde68a" stroke-width="1.5"/>
+<text x="893" y="138" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">Data: comparisons or rewards</text>
+<text x="893" y="160" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="middle">Task: push up winners, push down losers</text>
+<rect x="761" y="182" width="265" height="106" rx="6" fill="white" stroke="#b45309" stroke-width="1.2"/>
+<text x="774" y="204" font-family="Courier, monospace" font-size="10.5" fill="#111827">DPO:  answer A &gt; answer B (tone/safety)</text>
+<text x="774" y="232" font-family="Courier, monospace" font-size="10.5" fill="#111827">GRPO: sample 8 reasoning traces,</text>
+<text x="774" y="250" font-family="Courier, monospace" font-size="10.5" fill="#111827">      check unit test / math answer,</text>
+<text x="774" y="268" font-family="Courier, monospace" font-size="10.5" fill="#111827">      reinforce the traces that pass</text>
+<text x="893" y="318" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#374151" text-anchor="middle">Shapes refusals, judgment, and</text>
+<text x="893" y="336" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#374151" text-anchor="middle">step-by-step reasoning</text>
+
+<!-- Bottom bar -->
+<rect x="140" y="384" width="800" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="540" y="415" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#111827" text-anchor="middle">Stages 2 and 3 together are <tspan font-weight="bold">post-training</tspan>: cheap compared to Stage 1, and responsible for how the model behaves in your app.</text>
+</svg>
