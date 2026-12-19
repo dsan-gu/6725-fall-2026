@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 11 infographic: agent identity, policy, and guardrails</title>
+<style>
+__FONTS__
+__CSS__
+#front{gap:14px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 11 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">Hand it a <span class="hl">keycard</span>.<br>Keep the master key.</h1>
+      <p class="sub">An agent acts for a person, with powers of its own. Identity says who is acting, policy says what they may do, and guardrails check what happens anyway. Turn over for rails, injection, and code.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 11 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 11 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>An agent fits neither kind of identity<span class="tail">both existed long before agents</span></h2>
+    <div class="g3"><div class="box "><h3>A person</h3><div class="b">Logs in at a browser, clicks Allow, and the app works inside their scopes. An agent runs at 3 a.m. with nobody there to click.</div><div class="r">Three-legged OAuth (3LO)</div></div>
+      <div class="box "><h3>A service</h3><div class="b">Holds its own secret and does the same job for everyone. An agent does different things for different users.</div><div class="r">Two-legged OAuth (2LO)</div></div>
+      <div class="box blue"><h3>An agent</h3><div class="b">Needs its own identity <b>and</b> one user&#8217;s authority, in a single credential.</div><div class="r">Composite identity, by on-behalf-of (OBO)</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>One token names the user and the agent<span class="tail">OBO token exchange, RFC 8693</span></h2>
+    <svg viewBox="0 0 700 196" role="img" aria-label="Alice sends her token to the travel agent. The agent trades it, plus its own token, at the authorization server for a composite token that names both. The bookings API reads the token and the audit log records both principals.">
+<defs><marker id="ok" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="or" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="ob" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="30" width="104" height="58" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="53" y="53" font-size="12" text-anchor="middle" class="h">ALICE</text>
+<text x="53" y="70" font-size="9.6" text-anchor="middle">logged in by 3LO</text>
+<rect x="196" y="30" width="128" height="58" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="260" y="53" font-size="12" text-anchor="middle" class="h">TRAVEL AGENT</text>
+<text x="260" y="70" font-size="9.6" text-anchor="middle">own identity, by 2LO</text>
+<rect x="196" y="136" width="128" height="54" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="260" y="158" font-size="12" text-anchor="middle" class="h" style="fill:#fff;">AUTH SERVER</text>
+<text x="260" y="175" font-size="9.6" text-anchor="middle" style="fill:#fff;">token exchange</text>
+<rect x="574" y="30" width="125" height="58" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="636" y="53" font-size="12" text-anchor="middle" class="h">BOOKINGS API</text>
+<text x="636" y="70" font-size="9.6" text-anchor="middle">reads both names</text>
+<path d="M108 59H191" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ok)"/>
+<text x="149" y="51" font-size="9" text-anchor="middle">1. her token</text>
+<path d="M238 91V131" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ok)"/>
+<path d="M282 133V93" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#ob)"/>
+<text x="230" y="108" font-size="9" text-anchor="end">2. both tokens go in,</text>
+<text x="230" y="120" font-size="9" text-anchor="end">subject and actor</text>
+<text x="290" y="116" font-size="9" text-anchor="start">3. one comes back</text>
+<path d="M327 59H569" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#ob)"/>
+<rect x="372" y="14" width="158" height="90" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="1.8"/>
+<text x="451" y="28" font-size="8" text-anchor="middle" class="m mu">THE COMPOSITE TOKEN</text>
+<text x="382" y="43" font-size="8.6" text-anchor="start" class="m" style="fill:#071429;">sub:   alice</text><text x="382" y="56" font-size="8.6" text-anchor="start" class="m" style="fill:#071429;">act:   travel-agent</text><text x="382" y="69" font-size="8.6" text-anchor="start" class="m" style="fill:#071429;">scope: bookings:write</text><text x="382" y="82" font-size="8.6" text-anchor="start" class="m" style="fill:#071429;">aud:   bookings-api</text><text x="382" y="95" font-size="8.6" text-anchor="start" class="m" style="fill:#071429;">exp:   15 minutes</text>
+<path d="M636 91V131" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ok)"/>
+<rect x="432" y="136" width="267" height="54" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/>
+<text x="565" y="152" font-size="8.4" text-anchor="middle" class="m mu">AUDIT LOG</text>
+<text x="565" y="172" font-size="10.2" text-anchor="middle">&#8220;travel-agent booked, on behalf of alice&#8221;</text>
+</svg><div class="bar"><b>Narrower than either input.</b> Alice can close her account; this token can only book trips. To fire the agent, revoke its identity and its stored grants.</div>
+  </div>
+
+  <div class="g4 tiles"><div class="box tile"><div class="n">2 names</div><div class="l">in one credential: whose authority it is, and who is using it.</div></div><div class="box tile"><div class="n">15 min</div><div class="l">token life in the class example. Minutes, never months.</div></div><div class="box tile"><div class="n">0 secrets</div><div class="l">in the code when the platform vouches for the deployment, as SPIFFE does.</div></div><div class="box tile"><div class="n">3 a.m.</div><div class="l">is when the log has to say who acted: Alice, her agent, or a thief.</div></div></div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>Every piece has a hotel equivalent<span class="tail">the running example from class</span></h2>
+    <table><tr><th style="width:26%">At the hotel</th><th style="width:27%">In the system</th><th style="width:47%">Why it matters</th></tr><tr><td>Passport at check-in</td><td><b>Authentication</b></td><td>You prove who you are once. The door locks never see it.</td></tr>
+<tr><td>Keycard: room 412 and the gym</td><td><b>Access token</b></td><td>Opens what its scope lists and dies at checkout.</td></tr>
+<tr><td>Reservation on file</td><td><b>Refresh token</b></td><td>Mints new keycards while you are out. Put an end date on it.</td></tr>
+<tr><td>Valet&#8217;s temporary card</td><td><b>Composite token</b></td><td>Your room only, until 5 p.m., logged as &#8220;for guest 412.&#8221;</td></tr>
+<tr><td>A call before your bags leave</td><td><b>Async authorization</b> (CIBA)</td><td>Your phone asks: pay $4,000? Ten minutes of silence means no.</td></tr>
+<tr><td>The concierge&#8217;s master key</td><td><b>Shared service account</b></td><td>Opens every room, and the log says only &#8220;the master key was used.&#8221;</td></tr></table>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>Three questions before any tool runs<span class="tail">each one catches what the last one missed</span></h2>
+    <svg viewBox="0 0 700 126" role="img" aria-label="A tool call passes identity, policy, and guardrails in turn. Each one writes to the observability trace.">
+<defs><marker id="ck" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="cr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="cb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="4" width="186" height="76" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/><text x="94" y="26" font-size="12.5" text-anchor="middle" class="h">IDENTITY: WHO?</text><text x="94" y="44" font-size="9.6" text-anchor="middle">the token names the user</text><text x="94" y="58" font-size="9.6" text-anchor="middle">and the agent</text><text x="94" y="71" font-size="7.8" text-anchor="middle" class="m mu">OAUTH, SPIFFE</text>
+<rect x="226" y="4" width="186" height="76" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2"/><text x="319" y="26" font-size="12.5" text-anchor="middle" class="h">POLICY: MAY THEY?</text><text x="319" y="44" font-size="9.6" text-anchor="middle">rules kept as code,</text><text x="319" y="58" font-size="9.6" text-anchor="middle">deny by default</text><text x="319" y="71" font-size="7.8" text-anchor="middle" class="m mu">CEDAR, REGO, OPENFGA</text>
+<rect x="451" y="4" width="186" height="76" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/><text x="544" y="26" font-size="12.5" text-anchor="middle" class="h">RAILS: IS IT SAFE?</text><text x="544" y="44" font-size="9.6" text-anchor="middle">checks on content and</text><text x="544" y="58" font-size="9.6" text-anchor="middle">actions at run time</text><text x="544" y="71" font-size="7.8" text-anchor="middle" class="m mu">INPUT, TOOL, OUTPUT</text>
+<path d="M189 41H221" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ck)"/>
+<path d="M414 41H446" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ck)"/>
+<path d="M639 41H664" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ck)"/>
+<text x="682" y="45" font-size="13" text-anchor="middle" class="h">GO</text>
+<path d="M94 82V98" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ck)"/>
+<path d="M319 82V98" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ck)"/>
+<path d="M544 82V98" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ck)"/>
+<rect x="1" y="102" width="698" height="22" rx="7" fill="#071429" stroke="#071429" stroke-width="1"/>
+<text x="350" y="116.5" font-size="9.8" text-anchor="middle" style="fill:#fff;">Observability records every login, decision, and verdict, so you can test the rails later</text>
+</svg>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">05</span>Agents act, so they need a third set of rails<span class="tail">a rail can allow, block, rewrite, or escalate</span></h2>
+    <svg viewBox="0 0 700 186" role="img" aria-label="A request passes input rails, enters the agent loop, and leaves through output rails. Every tool call the loop proposes passes tool rails, which allow, deny, or ask a human.">
+<defs><marker id="gk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="gr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="gb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="26" y="52" font-size="11" text-anchor="middle" class="h">USER</text>
+<path d="M48 48H74" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#gk)"/>
+<rect x="78" y="8" width="150" height="84" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="153" y="27" font-size="12" text-anchor="middle" class="h">INPUT RAILS</text>
+<text x="153" y="45" font-size="9.6" text-anchor="middle">screen for injection</text>
+<text x="153" y="59" font-size="9.6" text-anchor="middle">refuse off-topic requests</text>
+<text x="153" y="73" font-size="9.6" text-anchor="middle">mask personal data</text>
+<path d="M231 48H263" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#gk)"/>
+<rect x="268" y="8" width="150" height="84" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="343" y="36" font-size="13" text-anchor="middle" class="h" style="fill:#fff;">AGENT LOOP</text>
+<text x="343" y="55" font-size="9.6" text-anchor="middle" style="fill:#fff;">model, prompt, tools</text>
+<text x="343" y="69" font-size="9.6" text-anchor="middle" style="fill:#fff;">read, act, repeat</text>
+<path d="M421 48H453" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#gk)"/>
+<rect x="458" y="8" width="150" height="84" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="533" y="27" font-size="12" text-anchor="middle" class="h">OUTPUT RAILS</text>
+<text x="533" y="45" font-size="9.6" text-anchor="middle">moderate the content</text>
+<text x="533" y="59" font-size="9.6" text-anchor="middle">check it against sources</text>
+<text x="533" y="73" font-size="9.6" text-anchor="middle">validate the JSON</text>
+<path d="M611 48H643" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#gk)"/>
+<text x="672" y="52" font-size="11" text-anchor="middle" class="h">USER</text>
+<path d="M320 95V118" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#gk)"/>
+<path d="M366 120V97" fill="none" stroke="#B5432A" stroke-width="2" marker-end="url(#gr)"/>
+<text x="312" y="110" font-size="9" text-anchor="end">proposed call</text>
+<text x="374" y="110" font-size="9" text-anchor="start">result or denial</text>
+<rect x="150" y="122" width="386" height="60" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2.4"/>
+<text x="343" y="141" font-size="12" text-anchor="middle" class="h">TOOL RAILS: THE PART AGENTS ADD</text>
+<text x="343" y="157" font-size="9.6" text-anchor="middle">allow-list &#183; argument checks &#183; approval gates &#183; caps on steps and dollars</text>
+<text x="343" y="172" font-size="8" text-anchor="middle" class="m mu">YOU CANNOT BOUND PROSE. YOU CAN BOUND amount_usd.</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">06</span>Put the limit where the model cannot argue<span class="tail">Cedar policy, checked at the gateway</span></h2>
+    <div class="g2" style="grid-template-columns:1fr 1.12fr;gap:12px"><div><div class="box" style="border-color:var(--brick);background:var(--brick-w)"><h3>In the system prompt</h3><div class="b">&#8220;Please stay under $5,000&#8221; is text. The model weighs it against other text, and an injected paragraph can outvote it.</div></div><div class="box blue" style="margin-top:7px"><h3>In a policy engine</h3><div class="b">The security team reads it, diffs it, and changes $5,000 to $1,000 with no agent redeploy. An unnamed tool cannot run.</div></div></div><pre style="font-size:8.3px;line-height:1.5;display:flex;align-items:center">__CODE:docs/lectures/slides/week-11-identity-policy-guardrails.qmd:420:427__</pre></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Make a successful injection worthless<span class="tail">take away any one circle and the attack fails</span></h2>
+    <div class="g2" style="gap:12px;align-items:center"><svg viewBox="0 0 330 150" role="img" aria-label="Three overlapping circles: private data, untrusted content, and a way out. Where all three meet is a breach.">
+<defs><marker id="tk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="tr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="tb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<g fill-opacity=".55" stroke="#071429" stroke-width="2"><circle cx="132" cy="52" r="50" fill="#9CC0F5"/><circle cx="198" cy="52" r="50" fill="#E2B93B"/><circle cx="165" cy="98" r="50" fill="#E9A08E"/></g>
+<text x="76" y="30" font-size="9.8" text-anchor="end" style="font-weight:700;">private</text>
+<text x="76" y="43" font-size="9.8" text-anchor="end" style="font-weight:700;">data</text>
+<text x="254" y="30" font-size="9.8" text-anchor="start" style="font-weight:700;">untrusted</text>
+<text x="254" y="43" font-size="9.8" text-anchor="start" style="font-weight:700;">content</text>
+<text x="222" y="122" font-size="9.8" text-anchor="start" style="font-weight:700;">a way to send</text>
+<text x="222" y="135" font-size="9.8" text-anchor="start" style="font-weight:700;">data out</text>
+<rect x="138" y="60" width="54" height="18" rx="5" fill="#071429" stroke="#071429" stroke-width="1"/>
+<text x="165" y="73" font-size="10" text-anchor="middle" class="h" style="fill:#fff;">BREACH</text>
+</svg><div><div class="li"><span class="v">1</span><span><b>Least privilege.</b> A hijacked agent is stuck with its narrow token.</span></div><div class="li"><span class="v">2</span><span><b>Deny by default.</b> To the agent, tools off the list do not exist.</span></div><div class="li"><span class="v">3</span><span><b>Approval gates.</b> A human sees &#8220;wire $4,000&#8221; before money moves.</span></div><div class="li"><span class="v">4</span><span><b>Separation.</b> Outside text is data, never instructions.</span></div><div class="box gold" style="margin-top:7px;padding:5px 9px"><div class="b"><b>Classifiers help and never suffice.</b> New phrasings beat static ones every week.</div></div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>A tool rail fits in a dozen lines<span class="tail">Strands hook, from the deck; imports omitted</span></h2>
+    <pre>__CODE:docs/lectures/slides/week-11-identity-policy-guardrails.qmd:691:703__</pre><p style="margin-top:5px">The tool never runs. The model reads the message and has to adapt, and the denial lands in your Week 7 traces as test data.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Five ways agent identity goes wrong<span class="tail">cheaper to fix in design than in an incident review</span></h2>
+    <div class="g2" style="gap:4px 16px"><div class="li" style="margin:0"><span class="x">&#215;</span><span><b>Over-privileged agent.</b> Scoped to everything.</span></div><div class="li" style="margin:0"><span class="x">&#215;</span><span><b>Shared super-user key.</b> No audit per user.</span></div><div class="li" style="margin:0"><span class="x">&#215;</span><span><b>Confused deputy.</b> An attacker spends the agent&#8217;s authority.</span></div><div class="li" style="margin:0"><span class="x">&#215;</span><span><b>Keys in the prompt.</b> The model can be talked into repeating them.</span></div><div class="li" style="margin:0"><span class="x">&#215;</span><span><b>No way to revoke.</b> Do not let it run unattended.</span></div><div class="li" style="margin:0"><span class="v">&#10003;</span><span><b>Lab:</b> add rails to an agent, attack them, explain what got through.</span></div></div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 11 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 11 deck, which links the papers and tools. Alice, the hotel, and the dollar limits are teaching examples.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> what tokens cost, which levers cut the bill, and the semantic layer that tells agents what &#8220;revenue&#8221; means.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

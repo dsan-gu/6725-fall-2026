@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 12 infographic: tokenomics and the semantic layer</title>
+<style>
+__FONTS__
+__CSS__
+#front{gap:9px}#back{gap:15px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 12 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">You pay by the token.<br>Count by the <span class="hl">task</span>.</h1>
+      <p class="sub">Every production agent needs a budget and a shared vocabulary. This side covers what a call costs and how to cut the bill. Turn over for measuring it, and for teaching an agent what &#8220;revenue&#8221; means.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 12 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 12 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>Three meters run on every call<span class="tail">typical ratios; check your provider&#8217;s price page</span></h2>
+    <svg viewBox="0 0 700 128" role="img" aria-label="Relative price per token: cached input 0.1 to 0.25, input 1, output 3 to 5. Below, the cost formula.">
+<defs><marker id="mk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="mr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="mb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="0" y="10" font-size="8.4" text-anchor="start" class="m mu">PRICE PER TOKEN, WITH INPUT = 1</text>
+<text x="96" y="33" font-size="10" text-anchor="end">cached input</text>
+<rect x="104" y="22" width="8" height="15" rx="2" fill="#2456A6" stroke="#2456A6" stroke-width="1"/>
+<rect x="112" y="22" width="12" height="15" rx="2" fill="#E6EEFA" stroke="#2456A6" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="134" y="33" font-size="9.4" text-anchor="start" class="m" style="fill:#071429;">0.1 to 0.25</text>
+<text x="96" y="59" font-size="10" text-anchor="end">input</text>
+<rect x="104" y="48" width="80" height="15" rx="2" fill="#2456A6" stroke="#2456A6" stroke-width="1"/>
+<text x="192" y="59" font-size="9.4" text-anchor="start" class="m" style="fill:#071429;">1</text>
+<text x="96" y="85" font-size="10" text-anchor="end">output</text>
+<rect x="104" y="74" width="240" height="15" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+<rect x="344" y="74" width="160" height="15" rx="2" fill="#FDF3DA" stroke="#071429" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="512" y="85" font-size="9.4" text-anchor="start" class="m" style="fill:#071429;">3 to 5</text>
+<text x="250" y="33" font-size="9.6" text-anchor="start">Seen before: the same prompt prefix as an earlier call</text>
+<text x="250" y="59" font-size="9.6" text-anchor="start">System prompt, history, retrieved text, tool schemas</text>
+<text x="556" y="85" font-size="9.6" text-anchor="start">Long answers cost most</text>
+<path d="M0 100H700" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="0" y="119" font-size="9.6" text-anchor="start" class="m" style="fill:#071429;">task cost = sum over every call of (input x price) + (cached x price) + (output x price)</text>
+<text x="700" y="119" font-size="11" text-anchor="end" class="h" style="fill:#2456A6;">25 calls x $0.01 = $0.25</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>What you built this semester is on the bill<span class="tail">weeks 3 to 11, priced</span></h2>
+    <div class="g3"><div class="box "><h3>Context stuffing</h3><div class="b">Retrieved chunks, long system prompts, and the whole chat history, sent again every turn.</div></div>
+      <div class="box "><h3>Tool schemas</h3><div class="b">Every tool definition rides in every request. A long MCP tool list is input you pay for.</div></div>
+      <div class="box "><h3>Agent loops</h3><div class="b">One request becomes many calls: plan, act, reflect, retry. Each one is billed.</div></div>
+      <div class="box "><h3>Reasoning tokens</h3><div class="b">Thinking you never see is billed as output, the most expensive meter.</div></div>
+      <div class="box "><h3>Retries</h3><div class="b">You pay for the failure, then pay again for the fix.</div></div>
+      <div class="box "><h3>Fan-out</h3><div class="b">An agent that calls an agent nests one full loop, and one full bill, inside another.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>Three levers move the bill<span class="tail">architecture beats prompt tweaks</span></h2>
+    <div class="g3"><div class="box"><h3>Cache</h3><svg viewBox="0 0 220 62" role="img" aria-label="Stable prompt content in front is cached; the changing question at the end is not">
+<defs><marker id="ck" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="cr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="cb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="8" width="52" height="26" rx="4" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="27" y="24.5" font-size="9" text-anchor="middle" style="fill:#fff;">system</text>
+<rect x="55" y="8" width="46" height="26" rx="4" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="78" y="24.5" font-size="9" text-anchor="middle" style="fill:#fff;">tools</text>
+<rect x="103" y="8" width="52" height="26" rx="4" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="129" y="24.5" font-size="9" text-anchor="middle" style="fill:#fff;">docs</text>
+<rect x="157" y="8" width="62" height="26" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/>
+<text x="188" y="24.5" font-size="9" text-anchor="middle">question</text>
+<path d="M1 42H155" fill="none" stroke="#2456A6" stroke-width="2"/>
+<text x="78" y="55" font-size="9" text-anchor="middle">cached: 0.1 to 0.25x</text>
+<path d="M157 42H219" fill="none" stroke="#071429" stroke-width="2"/>
+<text x="188" y="55" font-size="9" text-anchor="middle">full price</text>
+</svg><div class="b" style="margin-top:4px">Stable content first, changing content last. Any edit voids the cache from that point on.</div></div>
+      <div class="box"><h3>Batch</h3><svg viewBox="0 0 220 62" role="img" aria-label="Many jobs queue into one batch and finish within hours at about half price">
+<defs><marker id="bk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="br" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="bb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="8" width="24" height="20" rx="4" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<rect x="18" y="14" width="24" height="20" rx="4" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<rect x="35" y="8" width="24" height="20" rx="4" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<rect x="52" y="14" width="24" height="20" rx="4" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<rect x="69" y="8" width="24" height="20" rx="4" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<path d="M98 21H122" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#bk)"/>
+<rect x="128" y="6" width="91" height="30" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="173" y="26" font-size="12" text-anchor="middle" class="h" style="fill:#fff;">~50% OFF</text>
+<text x="110" y="55" font-size="9" text-anchor="middle">answers arrive within hours</text>
+</svg><div class="b" style="margin-top:4px">Ask of every job: does anyone need this answer right now? Evals and nightly runs can wait.</div></div>
+      <div class="box"><h3>Route</h3><svg viewBox="0 0 220 62" role="img" aria-label="A router sends easy traffic to a small model and hard traffic to a frontier model">
+<defs><marker id="rk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="rr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="rb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="18" width="52" height="26" rx="5" fill="#FDF3DA" stroke="#071429" stroke-width="1.6"/>
+<text x="27" y="34.5" font-size="9.4" text-anchor="middle">router</text>
+<path d="M55 27L112 14" fill="none" stroke="#071429" stroke-width="4" marker-end="url(#rk)"/>
+<path d="M55 36L112 48" fill="none" stroke="#071429" stroke-width="1.4" marker-end="url(#rk)"/>
+<rect x="117" y="3" width="102" height="24" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="168" y="18.5" font-size="9" text-anchor="middle" style="fill:#fff;">small model: easy</text>
+<rect x="117" y="36" width="102" height="24" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/>
+<text x="168" y="51.5" font-size="9" text-anchor="middle">frontier: hard</text>
+</svg><div class="b" style="margin-top:4px">Most traffic is easy. Try the cheap model first and escalate when it fails a check.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>The cheaper model can cost more<span class="tail">illustrative prices; cost per task = price / success rate</span></h2>
+    <svg viewBox="0 0 700 94" role="img" aria-label="Model A costs 5 cents a try and succeeds 20 percent of the time, so 25 cents per finished task. Model B costs 15 cents and succeeds 90 percent of the time, so 17 cents per finished task.">
+<defs><marker id="ek" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="er" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="eb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="96" y="10" font-size="8.2" text-anchor="start" class="m mu">PRICE PER TRY</text>
+<text x="258" y="10" font-size="8.2" text-anchor="start" class="m mu">SUCCESS</text>
+<text x="392" y="10" font-size="8.2" text-anchor="start" class="m mu">COST PER FINISHED TASK</text>
+<text x="0" y="36" font-size="11" text-anchor="start" class="h">Cheap model</text>
+<text x="0" y="74" font-size="11" text-anchor="start" class="h">Pricier model</text>
+<rect x="96" y="24" width="40" height="16" rx="2" fill="#2456A6" stroke="#2456A6" stroke-width="1"/>
+<text x="142" y="36" font-size="9.6" text-anchor="start" class="m" style="fill:#071429;">$0.05</text>
+<rect x="96" y="62" width="120" height="16" rx="2" fill="#2456A6" stroke="#2456A6" stroke-width="1"/>
+<text x="222" y="74" font-size="9.6" text-anchor="start" class="m" style="fill:#071429;">$0.15</text>
+<text x="290" y="37" font-size="14" text-anchor="middle" class="h" style="fill:#B5432A;">20%</text>
+<text x="290" y="75" font-size="14" text-anchor="middle" class="h" style="fill:#2456A6;">90%</text>
+<path d="M330 32H380" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ek)"/>
+<path d="M330 70H380" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ek)"/>
+<rect x="392" y="22" width="200" height="20" rx="3" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.8"/>
+<text x="600" y="36" font-size="11" text-anchor="start" class="m" style="fill:#B5432A;">$0.25</text>
+<rect x="392" y="60" width="133.3" height="20" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/>
+<text x="534" y="74" font-size="11" text-anchor="start" class="m" style="fill:#071429;">$0.17</text>
+<text x="580" y="74" font-size="10" text-anchor="start" style="font-weight:700;">the bargain</text>
+</svg><div class="bar">You cannot divide by a success rate you never measured, so <b>the Week 7 evals are a cost tool too</b>.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">05</span>Rent tokens at low volume, GPUs at high volume<span class="tail">the curve is a sketch; plot your own</span></h2>
+    <div class="g2" style="gap:14px;align-items:center"><svg viewBox="0 0 330 112" role="img" aria-label="API cost rises with volume in a straight line; self-hosted cost starts high and stays nearly flat. They cross at the breakeven volume.">
+<defs><marker id="wk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="wr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="wb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<path d="M34 4V94H326" fill="none" stroke="#071429" stroke-width="2"/>
+<text x="180" y="108" font-size="9.4" text-anchor="middle">tokens per month</text>
+<text transform="translate(22 52) rotate(-90)" font-size="9.4" text-anchor="middle">monthly cost</text>
+<path d="M34 94L306 10" fill="none" stroke="#2456A6" stroke-width="3"/>
+<path d="M34 56L320 48" fill="none" stroke="#B5432A" stroke-width="3"/>
+<circle cx="172" cy="52" r="5" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="172" y="38" font-size="9.6" text-anchor="end" style="font-weight:700;">breakeven</text>
+<text x="296" y="28" font-size="10.4" text-anchor="start" style="fill:#2456A6;font-weight:700;">API</text>
+<text x="240" y="66" font-size="10.4" text-anchor="start" style="fill:#B5432A;font-weight:700;">your own GPUs</text>
+</svg><div><div class="li"><span class="v">A</span><span><b>API:</b> first call in minutes, top capability on the hardest tasks. The provider controls the version.</span></div><div class="li"><span class="v">B</span><span><b>Self-hosted open weights:</b> data stays in your cloud and you pin the version. You also pay for idle GPUs.</span></div><div class="box gold" style="margin-top:6px;padding:5px 9px"><div class="b"><b>Open weights are not open source.</b> Read the license before you ship or fine-tune.</div></div></div></div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">06</span>Averages hide your angriest users<span class="tail">1 - 0.9^n, if the steps are independent</span></h2>
+    <div class="g2" style="gap:14px;align-items:center"><div><p style="margin-bottom:3px"><b>Chance an agent hits at least one slow step</b>, the slowest tenth of calls</p><svg viewBox="0 0 330 104" role="img" aria-label="Chance that at least one step is slower than its p90: 10 percent for 1 call, 27 for 3, 41 for 5, 65 for 10">
+<defs><marker id="lk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="lr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="lb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="20" y="74.5" width="44" height="9.5" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.6"/><text x="42" y="69.5" font-size="10" text-anchor="middle" class="m" style="fill:#071429;">10%</text><text x="42" y="98" font-size="9.4" text-anchor="middle">1 call</text>
+<rect x="98" y="58.35" width="44" height="25.65" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.6"/><text x="120" y="53.35" font-size="10" text-anchor="middle" class="m" style="fill:#071429;">27%</text><text x="120" y="98" font-size="9.4" text-anchor="middle">3 calls</text>
+<rect x="176" y="45.050000000000004" width="44" height="38.949999999999996" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/><text x="198" y="40.050000000000004" font-size="10" text-anchor="middle" class="m" style="fill:#071429;">41%</text><text x="198" y="98" font-size="9.4" text-anchor="middle">5 calls</text>
+<rect x="254" y="22.25" width="44" height="61.75" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.6"/><text x="276" y="17.25" font-size="10" text-anchor="middle" class="m" style="fill:#071429;">65%</text><text x="276" y="98" font-size="9.4" text-anchor="middle">10 calls</text>
+<path d="M6 84H324" fill="none" stroke="#071429" stroke-width="2"/>
+</svg></div><div><div class="li"><span class="v">1</span><span><b>Report p50, p90, and p99.</b> The p99 is what the service agreement is written against.</span></div><div class="li"><span class="v">2</span><span><b>Use your own prompt and answer lengths.</b> Short synthetic prompts flatter everyone.</span></div><div class="li"><span class="v">3</span><span><b>Sweep concurrency</b> from 1 to N clients. Tails grow under load.</span></div><div class="li"><span class="v">4</span><span><b>Hold accuracy fixed.</b> A faster setup that answers worse is worse.</span></div><div class="li"><span class="v">5</span><span><b>Repeat with everything pinned:</b> model version, quantization, instance.</span></div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Same model, same question, two answers<span class="tail">the difference is what the model can look up</span></h2>
+    <svg viewBox="0 0 700 178" role="img" aria-label="The same question takes two paths. Without definitions the model guesses SQL and returns a plausible wrong answer. With a semantic layer it looks up the metric and returns the correct governed number.">
+<defs><marker id="qk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="qr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="qb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="56" width="112" height="66" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="57" y="78" font-size="11.5" text-anchor="middle" class="h">QUESTION</text>
+<text x="57" y="95" font-size="9.6" text-anchor="middle">What was Q3</text>
+<text x="57" y="108" font-size="9.6" text-anchor="middle">revenue by region?</text>
+<path d="M116 78L146 48" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#qr)"/>
+<path d="M116 100L146 130" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#qb)"/>
+<rect x="151" y="6" width="150" height="76" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/>
+<text x="226" y="24" font-size="11" text-anchor="middle" class="h">RAW SCHEMA</text>
+<text x="226" y="41" font-size="9.6" text-anchor="middle">hundreds of tables,</text>
+<text x="226" y="54" font-size="9.6" text-anchor="middle">three revenue columns,</text>
+<text x="226" y="67" font-size="9.6" text-anchor="middle">no definitions</text>
+<path d="M304 44H328" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#qr)"/>
+<rect x="333" y="6" width="196" height="76" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="343" y="26" font-size="8.4" text-anchor="start" class="m" style="fill:#fff;">SELECT sum(rev_amt)</text><text x="343" y="38" font-size="8.4" text-anchor="start" class="m" style="fill:#F0A48F;">-- wrong column</text><text x="343" y="54" font-size="8.4" text-anchor="start" class="m" style="fill:#fff;">FROM ord_hdr_2</text><text x="343" y="66" font-size="8.4" text-anchor="start" class="m" style="fill:#F0A48F;">-- stale table</text>
+<path d="M532 44H556" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#qr)"/>
+<rect x="561" y="6" width="138" height="76" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/>
+<text x="630" y="34" font-size="12" text-anchor="middle" class="h" style="fill:#B5432A;">PLAUSIBLE,</text>
+<text x="630" y="49" font-size="12" text-anchor="middle" class="h" style="fill:#B5432A;">AND WRONG</text>
+<text x="630" y="67" font-size="9.6" text-anchor="middle">nobody notices</text>
+<rect x="151" y="96" width="150" height="76" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="226" y="114" font-size="11" text-anchor="middle" class="h">SEMANTIC LAYER</text>
+<text x="226" y="131" font-size="9.6" text-anchor="middle">the agent looks up the</text>
+<text x="226" y="144" font-size="9.6" text-anchor="middle">metric and its allowed</text>
+<text x="226" y="157" font-size="9.6" text-anchor="middle">dimensions</text>
+<path d="M304 134H328" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#qb)"/>
+<rect x="333" y="96" width="196" height="76" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="343" y="115" font-size="8.4" text-anchor="start" class="m" style="fill:#fff;">metric: revenue</text><text x="343" y="128" font-size="8.4" text-anchor="start" class="m" style="fill:#9CC0F5;">= sum(order_total)</text><text x="343" y="141" font-size="8.4" text-anchor="start" class="m" style="fill:#9CC0F5;">where status='complete'</text><text x="343" y="158" font-size="8.4" text-anchor="start" class="m" style="fill:#fff;">group_by: region  period: Q3</text>
+<path d="M532 134H556" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#qb)"/>
+<rect x="561" y="96" width="138" height="76" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="630" y="124" font-size="12" text-anchor="middle" class="h" style="fill:#16305C;">ONE ANSWER,</text>
+<text x="630" y="139" font-size="12" text-anchor="middle" class="h" style="fill:#16305C;">EVERYWHERE</text>
+<text x="630" y="157" font-size="9.6" text-anchor="middle">traceable to a definition</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>A graph answers by following edges<span class="tail">(subject, predicate, object) is one triple</span></h2>
+    <div class="g2" style="gap:14px;align-items:center"><svg viewBox="0 0 350 120" role="img" aria-label="A small knowledge graph: Bohr was born in Copenhagen and collaborated with Heisenberg, who developed the Uncertainty Principle">
+<defs><marker id="kk" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="kr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="kb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<ellipse cx="48" cy="24" rx="38" ry="16" fill="#E2B93B" stroke="#071429" stroke-width="2"/><text x="48" y="27.6" font-size="10.2" text-anchor="middle" style="font-weight:700;">Bohr</text>
+<ellipse cx="286" cy="24" rx="58" ry="16" fill="#E6EEFA" stroke="#071429" stroke-width="2"/><text x="286" y="27.6" font-size="10.2" text-anchor="middle" style="font-weight:700;">Copenhagen</text>
+<ellipse cx="58" cy="96" rx="52" ry="16" fill="#E2B93B" stroke="#071429" stroke-width="2"/><text x="58" y="99.6" font-size="10.2" text-anchor="middle" style="font-weight:700;">Heisenberg</text>
+<ellipse cx="276" cy="96" rx="70" ry="16" fill="#E6EEFA" stroke="#071429" stroke-width="2"/><text x="276" y="99.6" font-size="10.2" text-anchor="middle" style="font-weight:700;">Uncertainty Principle</text>
+<path d="M89 24H222" fill="none" stroke="#2456A6" stroke-width="2" marker-end="url(#kb)"/>
+<path d="M50 43V75" fill="none" stroke="#2456A6" stroke-width="2" marker-end="url(#kb)"/>
+<path d="M113 96H200" fill="none" stroke="#2456A6" stroke-width="2" marker-end="url(#kb)"/>
+<text x="155" y="18" font-size="9" text-anchor="middle" class="m" style="fill:#071429;">bornIn</text>
+<text x="58" y="62" font-size="9" text-anchor="start" class="m" style="fill:#071429;">collaboratedWith</text>
+<text x="156" y="90" font-size="9" text-anchor="middle" class="m" style="fill:#071429;">developed</text>
+</svg><div><p>Who worked with the person who developed the Uncertainty Principle, and where were they born? Walk back two edges to Bohr, then one out to Copenhagen. The path is the proof.</p><p style="margin-top:5px">An <b>ontology</b> says what may be stated: a Person worksFor a Company, never the reverse. A <b>knowledge graph</b> holds the facts. Vector search finds similar text, so it misses links no single chunk contains.</p></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Let the question pick the store<span class="tail">expose each one as a tool over MCP</span></h2>
+    <div class="g3"><div class="box "><h3>How is it connected?</h3><div class="b">Use a <b>knowledge graph</b>. The answer comes with a path you can audit.</div><div class="r">SPARQL or Cypher</div></div>
+      <div class="box blue"><h3>What is the number?</h3><div class="b">Use a <b>semantic layer</b>. One definition of revenue for every dashboard and agent.</div><div class="r">metric query, compiled to SQL</div></div>
+      <div class="box "><h3>Where does it say that?</h3><div class="b">Use plain <b>vector search</b>. Lookup questions need nothing more.</div><div class="r">nearest neighbor over embeddings</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>In 2026 the vendors all shipped one<span class="tail">status as of the November deck</span></h2>
+    <table><tr><th style="width:31%">Project</th><th style="width:41%">What it does</th><th style="width:28%">Know before you use it</th></tr><tr><td><b>AWS</b> Context Ontology Accelerator</td><td>AI drafts the ontology; your experts approve every element</td><td>Apache-2.0, July 2026</td></tr>
+<tr><td><b>Microsoft</b> Fabric IQ</td><td>Ontology over OneLake and Power BI, with live data</td><td>GA; ontology item in preview</td></tr>
+<tr><td><b>Databricks</b> Unity Catalog</td><td>Governed metric views and glossaries</td><td>Genie Ontology: gated preview</td></tr>
+<tr><td><b>NVIDIA</b> Auto Ontology</td><td>Generates from metadata, serves over MCP</td><td>Open source, Python</td></tr>
+<tr><td><b>ByteDance</b> OpenViking</td><td>A file system for the agent&#8217;s own context</td><td>AGPL-3.0: read it first</td></tr>
+<tr><td><b>Apache</b> Ossie</td><td>One YAML format to move metrics between tools</td><td>Incubating since July 2026</td></tr></table><div class="bar"><b>MCP gave agents one way to call tools.</b> Ossie is trying to give them one way to read what a metric means.</div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 12 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 12 deck, which links the papers and tools. Prices in panel 04 and the SQL in panel 07 are teaching examples.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> fine-tuning with LoRA, responsible AI and the law, and the whole course on one page.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

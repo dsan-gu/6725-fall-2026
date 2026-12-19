@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 infographic: LLM internals and inference</title>
+<style>
+__FONTS__
+__CSS__
+#back{gap:11.5px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 2 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">It reads all at once.<br>It <span class="hl">writes</span> one by one.</h1>
+      <p class="sub">A model reads your prompt in one parallel pass, then pays for the answer one token at a time. This side opens the model up. Turn over for how to serve one without wasting the GPU.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 2 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 2 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>Attention decides which words matter<span class="tail">two numbers per vector, so you can check it by hand</span></h2>
+    <svg viewBox="0 0 700 146" role="img" aria-label="The token sat scores every key with its query: the 2, cat 4, sat 3. Softmax gives weights 0.09, 0.67, 0.24. The weighted sum of the values is 0.58, 1.82.">
+<defs><marker id="ai1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="40" font-size="8.4" class="m mu">TOKEN</text>
+<text x="82" y="40" font-size="8.4" class="m mu">KEY</text>
+<text x="150" y="40" font-size="8.4" class="m mu">SCORE q&#183;k</text>
+<text x="240" y="40" font-size="8.4" class="m mu">SOFTMAX WEIGHT</text>
+<text x="420" y="40" font-size="8.4" class="m mu">VALUE</text>
+<text x="556" y="40" font-size="8.4" class="m mu">NEW VECTOR FOR &#8220;SAT&#8221;</text>
+<rect x="0.5" y="1" width="470" height="23" rx="7" fill="#FDF3DA" stroke="#071429" stroke-width="1.5"/>
+<text x="10" y="16.5" font-size="9.8">&#8220;sat&#8221; asks with its query, <tspan font-weight="700">q = [1, 2]</tspan>. Every token answers with its key.</text>
+<rect x="1" y="48" width="62" height="25" rx="6" fill="#E6EEFA" stroke="#16305C" stroke-width="1.6"/>
+<text x="32" y="64.5" font-size="11" text-anchor="middle" class="m">the</text>
+<text x="82" y="64.5" font-size="11" class="m">[0, 1]</text>
+<text x="172" y="64.5" font-size="12" text-anchor="middle" class="h">2</text>
+<rect x="240" y="52" width="15.3" height="17" rx="3" fill="#2456A6" stroke="#2456A6" stroke-width="1.2"/>
+<text x="262.3" y="64.5" font-size="10" class="m">0.09</text>
+<text x="420" y="64.5" font-size="11" class="m">[1, 0]</text>
+<path d="M470 60.5H486V92.5" fill="none" stroke="#071429" stroke-width="1.8"/>
+<rect x="1" y="80" width="62" height="25" rx="6" fill="#E6EEFA" stroke="#16305C" stroke-width="1.6"/>
+<text x="32" y="96.5" font-size="11" text-anchor="middle" class="m">cat</text>
+<text x="82" y="96.5" font-size="11" class="m">[2, 1]</text>
+<text x="172" y="96.5" font-size="12" text-anchor="middle" class="h">4</text>
+<rect x="240" y="84" width="113.9" height="17" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="360.9" y="96.5" font-size="10" class="m">0.67</text>
+<text x="420" y="96.5" font-size="11" class="m">[0, 2]</text>
+<path d="M470 92.5H508" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#ai1)"/>
+<rect x="1" y="112" width="62" height="25" rx="6" fill="#E6EEFA" stroke="#16305C" stroke-width="1.6"/>
+<text x="32" y="128.5" font-size="11" text-anchor="middle" class="m">sat</text>
+<text x="82" y="128.5" font-size="11" class="m">[1, 1]</text>
+<text x="172" y="128.5" font-size="12" text-anchor="middle" class="h">3</text>
+<rect x="240" y="116" width="40.8" height="17" rx="3" fill="#2456A6" stroke="#2456A6" stroke-width="1.2"/>
+<text x="287.8" y="128.5" font-size="10" class="m">0.24</text>
+<text x="420" y="128.5" font-size="11" class="m">[2, 2]</text>
+<path d="M470 124.5H486V92.5" fill="none" stroke="#071429" stroke-width="1.8"/>
+<text x="513" y="97" font-size="19" class="h">&#931;</text>
+<path d="M531 92.5H550" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<rect x="556" y="68" width="143" height="48" rx="9" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="627.5" y="98" font-size="15" text-anchor="middle" class="m">[0.58, 1.82]</text>
+<text x="556" y="52" font-size="9.8">two thirds &#8220;cat&#8221;</text>
+<text x="556" y="134" font-size="9.4" class="mu">weights times values, summed</text>
+</svg><div class="bar">A real model divides each score by <b class="mono">&#8730;d<sub style="font-size:.7em">k</sub></b> before softmax, and runs dozens of these <b>heads</b> at once. Cost grows with the square of the length.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>Three pieces make that arithmetic useful<span class="tail">embeddings, position, mask</span></h2>
+    <div class="g3">
+      <div class="box"><svg viewBox="0 0 200 62" role="img" aria-label="King minus man plus woman lands near queen">
+<defs><marker id="ai2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<path d="M8 58H192" fill="none" stroke="#4A5A6A" stroke-width="1.2"/>
+<path d="M8 58V4" fill="none" stroke="#4A5A6A" stroke-width="1.2"/>
+<path d="M51 43.6L118 34.5" fill="none" stroke="#2456A6" stroke-width="1.5" marker-end="url(#ai2)"/>
+<path d="M65 23.6L132 14.5" fill="none" stroke="#2456A6" stroke-width="1.5" marker-end="url(#ai2)"/>
+<circle cx="48" cy="44" r="3.2" fill="#071429"/>
+<circle cx="124" cy="34" r="3.2" fill="#071429"/>
+<circle cx="62" cy="24" r="3.2" fill="#071429"/>
+<circle cx="138" cy="14" r="3.2" fill="#071429"/>
+<text x="43" y="47" font-size="9" text-anchor="end">man</text>
+<text x="130" y="37" font-size="9">king</text>
+<text x="57" y="27" font-size="9" text-anchor="end">woman</text>
+<text x="144" y="17" font-size="9">queen</text>
+</svg><h3 style="margin-top:5px">Meaning is a direction</h3><div class="b">Each token becomes a vector. Words used alike land close together.</div></div>
+      <div class="box"><svg viewBox="0 0 200 62" role="img" aria-label="A vector turned by a larger angle at each position">
+<defs><marker id="ai3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<circle cx="28" cy="28" r="21" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<path d="M28 28L30.8 12.2" fill="none" stroke="#2456A6" stroke-width="3"/>
+<circle cx="28" cy="28" r="3" fill="#071429"/>
+<text x="28" y="59" font-size="8.4" text-anchor="middle" class="m mu">pos 1</text>
+<circle cx="76" cy="28" r="21" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<path d="M76 28L87.3 16.7" fill="none" stroke="#2456A6" stroke-width="3"/>
+<circle cx="76" cy="28" r="3" fill="#071429"/>
+<text x="76" y="59" font-size="8.4" text-anchor="middle" class="m mu">pos 2</text>
+<circle cx="124" cy="28" r="21" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<path d="M124 28L139.8 25.2" fill="none" stroke="#2456A6" stroke-width="3"/>
+<circle cx="124" cy="28" r="3" fill="#071429"/>
+<text x="124" y="59" font-size="8.4" text-anchor="middle" class="m mu">pos 3</text>
+<circle cx="172" cy="28" r="21" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<path d="M172 28L186.5 34.8" fill="none" stroke="#2456A6" stroke-width="3"/>
+<circle cx="172" cy="28" r="3" fill="#071429"/>
+<text x="172" y="59" font-size="8.4" text-anchor="middle" class="m mu">pos 4</text>
+</svg><h3 style="margin-top:5px">Order is a rotation</h3><div class="b">Attention ignores order, so RoPE turns each query and key by its position.</div></div>
+      <div class="box"><svg viewBox="0 0 200 62" role="img" aria-label="Triangular causal mask: each token sees itself and earlier tokens">
+<defs><marker id="ai4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<rect x="62" y="0.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="77" y="0.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="92" y="0.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="107" y="0.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="122" y="0.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="62" y="12.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="77" y="12.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="92" y="12.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="107" y="12.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="122" y="12.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="62" y="24.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="77" y="24.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="92" y="24.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="107" y="24.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="122" y="24.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="62" y="36.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="77" y="36.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="92" y="36.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="107" y="36.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="122" y="36.8" width="14" height="11" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="62" y="48.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="77" y="48.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="92" y="48.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="107" y="48.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<rect x="122" y="48.8" width="14" height="11" rx="2" fill="#2456A6" stroke="#4A5A6A" stroke-width="0.8"/>
+<text x="56" y="34" font-size="8.4" text-anchor="end" class="m mu">token</text>
+<text x="143" y="14" font-size="8.4" class="m mu">hidden</text>
+<text x="143" y="52" font-size="8.4" class="m mu">visible</text>
+</svg><h3 style="margin-top:5px">The future is masked</h3><div class="b">A token sees itself and its past. GPT, Claude, and Llama all stack decoder blocks like this.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>Every request runs in two phases<span class="tail">name the slow phase before you tune</span></h2>
+    <svg viewBox="0 0 700 110" role="img" aria-label="Prefill reads all prompt tokens in one parallel pass and sets time to first token. Decode writes one token per step and sets time per output token.">
+<defs><marker id="ai5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<rect x="1" y="16" width="250" height="66" rx="9" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="12" y="32" font-size="12" class="h">PREFILL</text>
+<text x="72" y="32" font-size="9.4">the whole prompt, one parallel pass</text>
+<rect x="12" y="42" width="52" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="38.0" y="57.5" font-size="10" text-anchor="middle" class="m">Explain</text>
+<rect x="68" y="42" width="30" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="83.0" y="57.5" font-size="10" text-anchor="middle" class="m">KV</text>
+<rect x="102" y="42" width="54" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="129.0" y="57.5" font-size="10" text-anchor="middle" class="m">caching</text>
+<rect x="160" y="42" width="26" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="173.0" y="57.5" font-size="10" text-anchor="middle" class="m">in</text>
+<rect x="190" y="42" width="40" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="210.0" y="57.5" font-size="10" text-anchor="middle" class="m">vLLM</text>
+<rect x="268" y="16" width="431" height="66" rx="9" fill="#FDF3DA" stroke="#071429" stroke-width="2"/>
+<text x="279" y="32" font-size="12" class="h">DECODE</text>
+<text x="340" y="32" font-size="9.4">one token per step; each step rereads the weights and the cache</text>
+<rect x="279" y="42" width="52" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="305" y="57.5" font-size="10" text-anchor="middle" class="m">The</text>
+<path d="M333 54H357" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#ai5)"/>
+<rect x="361" y="42" width="52" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="387" y="57.5" font-size="10" text-anchor="middle" class="m">KV</text>
+<path d="M415 54H439" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#ai5)"/>
+<rect x="443" y="42" width="52" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="469" y="57.5" font-size="10" text-anchor="middle" class="m">cache</text>
+<path d="M497 54H521" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#ai5)"/>
+<rect x="525" y="42" width="52" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="551" y="57.5" font-size="10" text-anchor="middle" class="m">stores</text>
+<path d="M579 54H603" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#ai5)"/>
+<rect x="607" y="42" width="52" height="24" rx="5" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="633" y="57.5" font-size="10" text-anchor="middle" class="m">keys</text>
+<text x="679" y="57" font-size="12" text-anchor="middle" class="m">...</text>
+<path d="M1 92H258" fill="none" stroke="#071429" stroke-width="1.6"/>
+<path d="M1 88V96M258 88V96" fill="none" stroke="#071429" stroke-width="1.6"/>
+<text x="129" y="106" font-size="9.6" text-anchor="middle">TTFT: time to first token</text>
+<path d="M360 92H440" fill="none" stroke="#071429" stroke-width="1.6"/>
+<path d="M360 88V96M440 88V96" fill="none" stroke="#071429" stroke-width="1.6"/>
+<text x="400" y="106" font-size="9.6" text-anchor="middle">TPOT: time per output token</text>
+<text x="1" y="10" font-size="8.4" class="m mu">LIMITED BY COMPUTE</text>
+<text x="268" y="10" font-size="8.4" class="m mu">LIMITED BY MEMORY BANDWIDTH</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>The KV cache trades memory for speed<span class="tail">at long context, the cache is often the limit</span></h2>
+    <svg viewBox="0 0 700 114" role="img" aria-label="The cache stores a key and value per past token. An 8B model has 16 GB of weights; one 32K sequence needs 4 GB of cache; eight need 32 GB.">
+<defs><marker id="ai6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="10" font-size="8.4" class="m mu">SAVED ONCE, READ AT EVERY LATER STEP</text>
+<rect x="1" y="18" width="46" height="20" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="24" y="31.5" font-size="9.2" text-anchor="middle" class="m">The</text>
+<rect x="1" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="12" y="54.5" font-size="8.4" text-anchor="middle" class="m">k1</text>
+<rect x="25" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="36" y="54.5" font-size="8.4" text-anchor="middle" class="m">v1</text>
+<rect x="51" y="18" width="46" height="20" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="74" y="31.5" font-size="9.2" text-anchor="middle" class="m">KV</text>
+<rect x="51" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="62" y="54.5" font-size="8.4" text-anchor="middle" class="m">k2</text>
+<rect x="75" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="86" y="54.5" font-size="8.4" text-anchor="middle" class="m">v2</text>
+<rect x="101" y="18" width="46" height="20" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="124" y="31.5" font-size="9.2" text-anchor="middle" class="m">cache</text>
+<rect x="101" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="112" y="54.5" font-size="8.4" text-anchor="middle" class="m">k3</text>
+<rect x="125" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="136" y="54.5" font-size="8.4" text-anchor="middle" class="m">v3</text>
+<rect x="151" y="18" width="46" height="20" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="174" y="31.5" font-size="9.2" text-anchor="middle" class="m">stores</text>
+<rect x="151" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="162" y="54.5" font-size="8.4" text-anchor="middle" class="m">k4</text>
+<rect x="175" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="186" y="54.5" font-size="8.4" text-anchor="middle" class="m">v4</text>
+<rect x="201" y="18" width="46" height="20" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="224" y="31.5" font-size="9.2" text-anchor="middle" class="m">keys</text>
+<rect x="201" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="212" y="54.5" font-size="8.4" text-anchor="middle" class="m">k5</text>
+<rect x="225" y="42" width="22" height="18" rx="4" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="236" y="54.5" font-size="8.4" text-anchor="middle" class="m">v5</text>
+<rect x="259" y="18" width="52" height="20" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/>
+<text x="285" y="31.5" font-size="9.2" text-anchor="middle" class="m">cache</text>
+<rect x="259" y="42" width="25" height="18" rx="4" fill="#FDF3DA" stroke="#071429" stroke-width="1.2"/>
+<text x="271.5" y="54.5" font-size="8.4" text-anchor="middle" class="m">k6</text>
+<rect x="286" y="42" width="25" height="18" rx="4" fill="#FDF3DA" stroke="#071429" stroke-width="1.2"/>
+<text x="298.5" y="54.5" font-size="8.4" text-anchor="middle" class="m">v6</text>
+<rect x="259" y="66" width="52" height="18" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+<text x="285" y="78.5" font-size="8.8" text-anchor="middle" class="m">q6</text>
+<path d="M259 75H8V65" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<path d="M58 75V65" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<path d="M108 75V65" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<path d="M158 75V65" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<path d="M208 75V65" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<text x="1" y="97" font-size="9.4">Step 6 computes one new query, key, and value. Its query</text>
+<text x="1" y="109" font-size="9.4">reads every stored pair. No later token reads that query again.</text>
+<path d="M332 2V112" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="346" y="10" font-size="8.4" class="m mu">MEMORY, 8B MODEL, FP16</text>
+<text x="346" y="32" font-size="9.6">Weights</text>
+<rect x="452" y="20" width="99.2" height="17" rx="3" fill="#071429" stroke="#071429" stroke-width="1.2"/>
+<text x="557.2" y="32.5" font-size="9.6" class="m">16 GB</text>
+<text x="346" y="57" font-size="9.6">Cache, one 32K chat</text>
+<rect x="452" y="45" width="24.8" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="482.8" y="57.5" font-size="9.6" class="m">4 GB</text>
+<text x="346" y="82" font-size="9.6">Cache, batch of eight</text>
+<rect x="452" y="70" width="198.4" height="17" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="656.4" y="82.5" font-size="9.6" class="m">32 GB</text>
+<text x="346" y="109" font-size="8.2" class="m mu">2 &#215; 32 layers &#215; 8 heads &#215; 128 dims &#215; 2 bytes = 128 KB a token</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">05</span>You choose how much it gambles<span class="tail">gold tokens stay in the draw; made-up odds from week 1</span></h2>
+    <svg viewBox="0 0 700 90" role="img" aria-label="Greedy keeps one token, temperature 2 flattens the odds, top-k 3 keeps three tokens, top-p 0.7 keeps two">
+<defs><marker id="ai7" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab7" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="10" font-size="8.4" class="m mu">GREEDY</text>
+<rect x="1" y="16.6" width="24" height="37.4" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="12" y="63" font-size="7.6" text-anchor="middle" class="m">mat</text>
+<rect x="31" y="37.4" width="24" height="16.6" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="42" y="63" font-size="7.6" text-anchor="middle" class="m">floor</text>
+<rect x="61" y="42.5" width="24" height="11.5" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="72" y="63" font-size="7.6" text-anchor="middle" class="m">couch</text>
+<rect x="91" y="49.0" width="24" height="5.0" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="102" y="63" font-size="7.6" text-anchor="middle" class="m">roof</text>
+<rect x="121" y="52.6" width="24" height="1.4" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="132" y="63" font-size="7.6" text-anchor="middle" class="m">moon</text>
+<text x="0" y="76" font-size="9.2">Always the top token.</text>
+<text x="0" y="87" font-size="9.2">Repeatable, repetitive.</text>
+<text x="178" y="10" font-size="8.4" class="m mu">TEMPERATURE 2</text>
+<rect x="179" y="28.1" width="24" height="25.9" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="190" y="63" font-size="7.6" text-anchor="middle" class="m">mat</text>
+<rect x="209" y="36.7" width="24" height="17.3" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="220" y="63" font-size="7.6" text-anchor="middle" class="m">floor</text>
+<rect x="239" y="39.6" width="24" height="14.4" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="250" y="63" font-size="7.6" text-anchor="middle" class="m">couch</text>
+<rect x="269" y="44.6" width="24" height="9.4" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="280" y="63" font-size="7.6" text-anchor="middle" class="m">roof</text>
+<rect x="299" y="49.7" width="24" height="4.3" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="310" y="63" font-size="7.6" text-anchor="middle" class="m">moon</text>
+<text x="178" y="76" font-size="9.2">Flatten the odds.</text>
+<text x="178" y="87" font-size="9.2">More variety.</text>
+<path d="M162 2V88" fill="none" stroke="#4A5A6A" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="356" y="10" font-size="8.4" class="m mu">TOP-K = 3</text>
+<rect x="357" y="16.6" width="24" height="37.4" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="368" y="63" font-size="7.6" text-anchor="middle" class="m">mat</text>
+<rect x="387" y="37.4" width="24" height="16.6" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="398" y="63" font-size="7.6" text-anchor="middle" class="m">floor</text>
+<rect x="417" y="42.5" width="24" height="11.5" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="428" y="63" font-size="7.6" text-anchor="middle" class="m">couch</text>
+<rect x="447" y="49.0" width="24" height="5.0" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="458" y="63" font-size="7.6" text-anchor="middle" class="m">roof</text>
+<rect x="477" y="52.6" width="24" height="1.4" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="488" y="63" font-size="7.6" text-anchor="middle" class="m">moon</text>
+<text x="356" y="76" font-size="9.2">Draw from the three</text>
+<text x="356" y="87" font-size="9.2">likeliest tokens.</text>
+<path d="M340 2V88" fill="none" stroke="#4A5A6A" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="534" y="10" font-size="8.4" class="m mu">TOP-P = 0.7</text>
+<rect x="535" y="16.6" width="24" height="37.4" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="546" y="63" font-size="7.6" text-anchor="middle" class="m">mat</text>
+<rect x="565" y="37.4" width="24" height="16.6" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="576" y="63" font-size="7.6" text-anchor="middle" class="m">floor</text>
+<rect x="595" y="42.5" width="24" height="11.5" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="606" y="63" font-size="7.6" text-anchor="middle" class="m">couch</text>
+<rect x="625" y="49.0" width="24" height="5.0" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="636" y="63" font-size="7.6" text-anchor="middle" class="m">roof</text>
+<rect x="655" y="52.6" width="24" height="1.4" rx="2" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="666" y="63" font-size="7.6" text-anchor="middle" class="m">moon</text>
+<text x="534" y="76" font-size="9.2">Smallest set whose</text>
+<text x="534" y="87" font-size="9.2">odds pass 70%.</text>
+<path d="M518 2V88" fill="none" stroke="#4A5A6A" stroke-width="1.1" stroke-dasharray="3 3"/>
+</svg>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">06</span>Batching is the biggest throughput lever<span class="tail">ranges quoted in the deck; measure your own</span></h2>
+    <svg viewBox="0 0 700 110" role="img" aria-label="Range chart: continuous batching 2 to 10 times, Flash Attention 2 to 4 times, speculative decoding 2 to 3 times">
+<defs><marker id="ai8" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab8" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="612" y="8" font-size="8.4" class="m mu">SPEEDS UP</text>
+<path d="M150 14V92" fill="none" stroke="#4A5A6A" stroke-width="0.9" stroke-dasharray="3 3"/>
+<text x="150" y="106" font-size="8.6" text-anchor="middle" class="m mu">1x</text>
+<path d="M196 14V92" fill="none" stroke="#4A5A6A" stroke-width="0.9" stroke-dasharray="3 3"/>
+<text x="196" y="106" font-size="8.6" text-anchor="middle" class="m mu">2x</text>
+<path d="M288 14V92" fill="none" stroke="#4A5A6A" stroke-width="0.9" stroke-dasharray="3 3"/>
+<text x="288" y="106" font-size="8.6" text-anchor="middle" class="m mu">4x</text>
+<path d="M380 14V92" fill="none" stroke="#4A5A6A" stroke-width="0.9" stroke-dasharray="3 3"/>
+<text x="380" y="106" font-size="8.6" text-anchor="middle" class="m mu">6x</text>
+<path d="M472 14V92" fill="none" stroke="#4A5A6A" stroke-width="0.9" stroke-dasharray="3 3"/>
+<text x="472" y="106" font-size="8.6" text-anchor="middle" class="m mu">8x</text>
+<path d="M564 14V92" fill="none" stroke="#4A5A6A" stroke-width="0.9" stroke-dasharray="3 3"/>
+<text x="564" y="106" font-size="8.6" text-anchor="middle" class="m mu">10x</text>
+<text x="0" y="29" font-size="10.4" class="h">Continuous batching</text>
+<rect x="196" y="17" width="368" height="17" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+<text x="572" y="29" font-size="10" class="m">2-10x</text>
+<text x="612" y="29" font-size="9.4" class="mu">total throughput</text>
+<text x="0" y="55" font-size="10.4" class="h">Flash Attention</text>
+<rect x="196" y="43" width="92" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.3"/>
+<text x="296" y="55" font-size="10" class="m">2-4x</text>
+<text x="612" y="55" font-size="9.4" class="mu">attention step</text>
+<text x="0" y="81" font-size="10.4" class="h">Speculative decoding</text>
+<rect x="196" y="69" width="46" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.3"/>
+<text x="250" y="81" font-size="10" class="m">2-3x</text>
+<text x="612" y="81" font-size="9.4" class="mu">token generation</text>
+<text x="0" y="106" font-size="8.6" class="m mu">1x = no speedup</text>
+</svg><div class="bar">Faster serving does not shrink the work. Reasoning models add <b>thinking tokens</b>, and you pay for them as output.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Continuous batching fills idle slots<span class="tail">illustrative; each row is one GPU slot, time runs right</span></h2>
+    <svg viewBox="0 0 700 110" role="img" aria-label="Static batching leaves slots idle until the slowest request ends. Continuous batching fills each freed slot with the next request.">
+<defs><marker id="ai9" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab9" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="1" y="10" font-size="8.4" class="m mu">STATIC: THE BATCH WAITS FOR ITS SLOWEST REQUEST</text>
+<rect x="1" y="17" width="102" height="16" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="52.0" y="28.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">A</text>
+<rect x="105" y="17" width="206" height="16" rx="3" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="208.0" y="28.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">idle</text>
+<rect x="1" y="36" width="310" height="16" rx="3" fill="#16305C" stroke="#071429" stroke-width="1.2"/>
+<text x="156.0" y="47.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">B</text>
+<rect x="1" y="55" width="154" height="16" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="78.0" y="66.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">C</text>
+<rect x="157" y="55" width="154" height="16" rx="3" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="234.0" y="66.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">idle</text>
+<rect x="1" y="74" width="76" height="16" rx="3" fill="#16305C" stroke="#071429" stroke-width="1.2"/>
+<text x="39.0" y="85.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">D</text>
+<rect x="79" y="74" width="232" height="16" rx="3" fill="#fff" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="195.0" y="85.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">idle</text>
+<text x="1" y="106" font-size="9.6">E, F, G, and H wait in the queue until B ends.</text>
+<path d="M334 2V108" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="354" y="10" font-size="8.4" class="m mu">CONTINUOUS: A FREED SLOT TAKES THE NEXT REQUEST</text>
+<rect x="354" y="17" width="102" height="16" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="405.0" y="28.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">A</text>
+<rect x="458" y="17" width="206" height="16" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="561.0" y="28.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">E</text>
+<rect x="354" y="36" width="310" height="16" rx="3" fill="#16305C" stroke="#071429" stroke-width="1.2"/>
+<text x="509.0" y="47.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">B</text>
+<rect x="354" y="55" width="154" height="16" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="431.0" y="66.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">C</text>
+<rect x="510" y="55" width="154" height="16" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="587.0" y="66.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">F</text>
+<rect x="354" y="74" width="76" height="16" rx="3" fill="#16305C" stroke="#071429" stroke-width="1.2"/>
+<text x="392.0" y="85.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#fff">D</text>
+<rect x="432" y="74" width="128" height="16" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="496.0" y="85.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">G</text>
+<rect x="562" y="74" width="102" height="16" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="613.0" y="85.8" font-size="8.8" text-anchor="middle" class="m" style="fill:#071429">H</text>
+<text x="354" y="106" font-size="9.6">Requests join and leave at every decoding step.</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>Put stable text first and skip its prefill<span class="tail">prefix caching; APIs sell it as prompt caching</span></h2>
+    <svg viewBox="0 0 700 62" role="img" aria-label="Two requests share a system prompt, tool schemas, and examples. The second request only prefills its own question.">
+<defs><marker id="ai10" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab10" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="19" font-size="9.4" class="m">request 1</text>
+<rect x="68" y="3" width="114" height="25" rx="5" fill="#2456A6" stroke="#16305C" stroke-width="1.5"/>
+<text x="125.0" y="19" font-size="9.6" text-anchor="middle" style="fill:#fff">system prompt</text>
+<rect x="186" y="3" width="108" height="25" rx="5" fill="#2456A6" stroke="#16305C" stroke-width="1.5"/>
+<text x="240.0" y="19" font-size="9.6" text-anchor="middle" style="fill:#fff">tool schemas</text>
+<rect x="298" y="3" width="132" height="25" rx="5" fill="#2456A6" stroke="#16305C" stroke-width="1.5"/>
+<text x="364.0" y="19" font-size="9.6" text-anchor="middle" style="fill:#fff">few-shot examples</text>
+<rect x="434" y="3" width="84" height="25" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/>
+<text x="476" y="19" font-size="9.6" text-anchor="middle">question A</text>
+<text x="530" y="19" font-size="9.8">full prefill</text>
+<text x="0" y="50" font-size="9.4" class="m">request 2</text>
+<rect x="68" y="34" width="114" height="25" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="125.0" y="50" font-size="9.6" text-anchor="middle">system prompt</text>
+<rect x="186" y="34" width="108" height="25" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="240.0" y="50" font-size="9.6" text-anchor="middle">tool schemas</text>
+<rect x="298" y="34" width="132" height="25" rx="5" fill="#E6EEFA" stroke="#16305C" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="364.0" y="50" font-size="9.6" text-anchor="middle">few-shot examples</text>
+<rect x="434" y="34" width="84" height="25" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/>
+<text x="476" y="50" font-size="9.6" text-anchor="middle">question B</text>
+<text x="530" y="50" font-size="9.8">prefill only the question</text>
+</svg><div class="b" style="margin-top:6px">One changed token breaks the match from that point on. Keep dates, user names, and the question at the end. vLLM and SGLang both reuse prefixes across requests.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Fewer bits, smaller model, small quality loss<span class="tail">quantization of an 8B model</span></h2>
+    <div class="g2" style="gap:14px"><div><svg viewBox="0 0 320 48" role="img" aria-label="An 8B model takes about 16 GB in FP16 and about 4.5 GB in INT4">
+<defs><marker id="ai11" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab11" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="16.5" font-size="10" class="m">FP16</text>
+<rect x="38" y="4" width="200.0" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.3"/>
+<text x="245.0" y="16.5" font-size="10" class="m">~16 GB</text>
+<text x="0" y="40.5" font-size="10" class="m">INT4</text>
+<rect x="38" y="28" width="56.2" height="17" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+<text x="101.25" y="40.5" font-size="10" class="m">~4.5 GB</text>
+</svg><div class="b" style="margin-top:4px">A quarter of the bits lets the model run on consumer hardware.</div></div><div><div class="li"><span><b>Post-training:</b> convert finished weights. No retraining.</span></div><div class="li"><span><b>AWQ:</b> spend the precision on weights that activations lean on.</span></div><div class="li"><span><b>Quantization-aware:</b> train with the rounding in place. Costs retraining.</span></div><div class="li"><span><b>Mixture of experts:</b> run only a few experts per token.</span></div><div class="li"><span><b>Distillation:</b> train a small student to copy a large teacher.</span></div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>Pick the server by the job<span class="tail">start with an API; host when volume, latency, or data rules demand it</span></h2>
+    <table>
+      <tr><th style="width:31%">Your situation</th><th style="width:17%">Use</th><th>Because</th></tr>
+      <tr><td>Laptop, demo, this week&#8217;s lab</td><td><b>Ollama</b></td><td>One command. Runs GGUF files on a CPU, Apple Silicon, or a consumer GPU.</td></tr>
+      <tr><td>Many users, your own GPUs</td><td><b>vLLM</b></td><td>PagedAttention and continuous batching. Loads safetensors.</td></tr>
+      <tr><td>Agents, shared prefixes, strict JSON</td><td><b>SGLang</b></td><td>Reuses the cache across requests and constrains the output format.</td></tr>
+      <tr><td>Top speed on NVIDIA hardware</td><td><b>TensorRT-LLM</b></td><td>Compiles an engine per model and GPU. More work to run.</td></tr>
+      <tr><td>No ops team, uneven traffic</td><td><b>A hosted API</b></td><td>Pay per token. Your data leaves your environment.</td></tr>
+    </table><div class="bar">Every open-source server here speaks the <b>OpenAI-compatible API</b>. Prototype on Ollama, deploy on vLLM, keep the client code.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">11</span>Lab: serve it, load it, measure it<span class="tail">TTFT, TPOT, throughput</span></h2>
+    <div class="g3">
+      <div class="box "><h3>Run locally</h3><div class="b">Start a quantized model in Ollama and watch its memory.</div></div>
+      <div class="box blue"><h3>Serve with vLLM</h3><div class="b">Send concurrent requests and record all three metrics.</div></div>
+      <div class="box gold"><h3>Compare</h3><div class="b">Send the same prompts to a hosted API. Weigh cost per 1M tokens.</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 2 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 2 deck, which links the papers and tools. Panel 01 uses a toy example; panels 05 and 07 are sketches.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> retrieval augmented generation (RAG): embeddings, chunking, hybrid search, and vector databases.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

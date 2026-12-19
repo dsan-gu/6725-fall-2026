@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 infographic: Introduction to agents</title>
+<style>
+__FONTS__
+__CSS__
+#front{gap:14px}
+#back{gap:17px}
+.loop{display:grid;grid-template-columns:398px 1fr;gap:12px}
+.loop pre{font-size:7.4px}
+.desc{grid-template-columns:1fr 1.15fr;gap:12px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 5 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">An agent is a loop.<br>You <span class="hl">write</span> it.</h1>
+      <p class="sub">The model only emits text. Your code, the harness, runs the tool it asked for, adds the result to the conversation, and asks again. This side builds that loop and prices it. Turn over for architectures, sub-agents, and failures.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 5 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 5 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>The model asks. Your harness acts.<span class="tail">the model has no hands</span></h2>
+    <svg viewBox="0 0 700 168" role="img" aria-label="The prompt goes to the model, which emits a tool request. The harness runs the function, appends the result, and calls the model again. The loop stops when the model has an answer, when it hits the iteration cap, or when the budget is spent.">
+<defs><marker id="k1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="0" y="10" font-size="8.2" text-anchor="start" class="m mu">ONE FLAT PROMPT, RESENT EVERY PASS</text>
+<rect x="1" y="18" width="150" height="20" rx="5" fill="#16305C" stroke="#071429" stroke-width="1.5"/>
+<text x="76" y="31.5" font-size="9.6" text-anchor="middle" style="fill:#fff">system prompt</text>
+<rect x="1" y="41" width="150" height="20" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="76" y="54.5" font-size="9.6" text-anchor="middle" style="fill:#fff">tool schemas</text>
+<rect x="1" y="64" width="150" height="20" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/>
+<text x="76" y="77.5" font-size="9.6" text-anchor="middle" style="fill:#071429">user context</text>
+<rect x="1" y="87" width="150" height="20" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/>
+<text x="76" y="100.5" font-size="9.6" text-anchor="middle" style="fill:#071429">user instructions</text>
+<rect x="1" y="110" width="150" height="20" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/>
+<text x="76" y="123.5" font-size="9.6" text-anchor="middle" style="fill:#071429">conversation so far</text>
+<path d="M155 76H188" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="193" y="44" width="92" height="64" rx="8" fill="#071429" stroke="#071429" stroke-width="1.8"/>
+<text x="239" y="72" font-size="14" text-anchor="middle" class="h w">MODEL</text>
+<text x="239" y="89" font-size="9.6" text-anchor="middle" style="fill:#fff">emits text</text>
+<path d="M288 76H352" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<text x="318" y="68" font-size="8.4" text-anchor="middle" class="m">tool_use</text>
+<rect x="357" y="18" width="214" height="116" rx="10" fill="#E6EEFA" stroke="#16305C" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="369" y="33" font-size="8.2" text-anchor="start" class="m mu">HARNESS: YOUR CODE</text>
+<rect x="369" y="42" width="92" height="68" rx="8" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="415" y="62" font-size="12" text-anchor="middle" class="h">RUN</text>
+<text x="415" y="79" font-size="9.2" text-anchor="middle">the function the</text>
+<text x="415" y="91" font-size="9.2" text-anchor="middle">model named</text>
+<path d="M464 76H477" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="481" y="42" width="80" height="68" rx="8" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="521" y="62" font-size="12" text-anchor="middle" class="h">APPEND</text>
+<text x="521" y="79" font-size="9.2" text-anchor="middle">the result as a</text>
+<text x="521" y="91" font-size="9.2" text-anchor="middle">user message</text>
+<path d="M521 112V150Q521 156 515 156H82Q76 156 76 150V135" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="214" y="145" width="170" height="21" rx="10.5" fill="#FDF3DA" stroke="#071429" stroke-width="1.4"/>
+<text x="299" y="159" font-size="9" text-anchor="middle">call the model again, longer prompt</text>
+<path d="M239 42V13Q239 7 245 7H592" fill="none" stroke="#2456A6" stroke-width="2" marker-end="url(#b1)"/>
+<text x="247" y="20" font-size="8.8" text-anchor="start">end_turn: an answer</text>
+<rect x="597" y="1" width="102" height="38" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/>
+<text x="648" y="16" font-size="10.5" text-anchor="middle" class="h">STOP 1</text>
+<text x="648" y="30" font-size="9" text-anchor="middle">model is done</text>
+<rect x="597" y="50" width="102" height="38" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.8"/>
+<text x="648" y="65" font-size="10.5" text-anchor="middle" class="h">STOP 2</text>
+<text x="648" y="79" font-size="8" text-anchor="middle" class="m">MAX_ITERATIONS</text>
+<rect x="597" y="99" width="102" height="38" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.8"/>
+<text x="648" y="114" font-size="10.5" text-anchor="middle" class="h">STOP 3</text>
+<text x="648" y="128" font-size="9" text-anchor="middle">budget spent</text>
+<path d="M573 69H592" fill="none" stroke="#B5432A" stroke-width="2" marker-end="url(#r1)"/>
+<path d="M573 118H592" fill="none" stroke="#B5432A" stroke-width="2" marker-end="url(#r1)"/>
+
+</svg>
+  </div>
+  <div class="card">
+    <h2><span class="chip">02</span>The whole agent is a for loop<span class="tail">the model answered three separate questions</span></h2>
+    <div class="loop">
+<pre>__CODE:docs/lectures/slides/week-05-introduction-to-agents.qmd:244:259__</pre>
+<div><table><tr><th style="width:13%">Pass</th><th style="width:52%">Model says</th><th style="width:35%">You do</th></tr>
+<tr><td>1</td><td><code>get_price("AAPL")</code></td><td>append 232.80</td></tr>
+<tr><td>2</td><td><code>get_price("MSFT")</code></td><td>append 418.10</td></tr>
+<tr><td>3</td><td>&#8220;Microsoft costs more&#8221;</td><td>break</td></tr></table>
+<div class="box gold" style="margin-top:8px;padding:5px 9px"><div class="b"><b>Never ship <code>while True</code>.</b> A model retrying a broken tool can burn the whole budget in under a minute.</div></div>
+<div class="b" style="margin-top:7px">The <code>messages</code> list is the agent&#8217;s entire state. Print it and you read what the model read.</div></div>
+</div>
+  </div>
+  <div class="g4 tiles"><div class="box tile"><div class="n">~30 lines</div><div class="l">is a working agent, with no framework.</div></div><div class="box tile"><div class="n">0.1x</div><div class="l">the normal input price for a cache read on the Claude API.</div></div><div class="box tile"><div class="n">1.25x</div><div class="l">the normal price to write that cache for five minutes.</div></div><div class="box tile"><div class="n">40%</div><div class="l">less time per task after a model rewrote its tool descriptions, Anthropic reports.</div></div></div>
+  <div class="card">
+    <h2><span class="chip">03</span>Every pass resends everything<span class="tail">illustrative sizes at Claude API cache prices</span></h2>
+    <svg viewBox="0 0 700 104" role="img" aria-label="Four calls send 1.9, 2.3, 2.7 and 2.8 thousand input tokens, 9.7 thousand in all. With prompt caching the same calls cost about 4.2 thousand full-price tokens.">
+<defs><marker id="k2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="0" y="10" font-size="8.2" text-anchor="start" class="m mu">INPUT TOKENS PER CALL</text>
+<text x="0" y="29.5" font-size="9.4" text-anchor="start">call 1</text>
+<rect x="38" y="18" width="174.8" height="15" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+<text x="218.8" y="29.5" font-size="8.8" text-anchor="start" class="m">1.9k</text>
+<text x="125.4" y="29" font-size="8.8" text-anchor="middle">new</text>
+<text x="0" y="50.5" font-size="9.4" text-anchor="start">call 2</text>
+<rect x="38" y="39" width="174.8" height="15" rx="3" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<rect x="212.8" y="39" width="36.8" height="15" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+<text x="255.6" y="50.5" font-size="8.8" text-anchor="start" class="m">2.3k</text>
+<text x="0" y="71.5" font-size="9.4" text-anchor="start">call 3</text>
+<rect x="38" y="60" width="211.6" height="15" rx="3" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<rect x="249.6" y="60" width="36.8" height="15" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+<text x="292.4" y="71.5" font-size="8.8" text-anchor="start" class="m">2.7k</text>
+<text x="143.8" y="71" font-size="8.8" text-anchor="middle">already sent, sent again</text>
+<text x="0" y="92.5" font-size="9.4" text-anchor="start">call 4</text>
+<rect x="38" y="81" width="248.4" height="15" rx="3" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<rect x="286.4" y="81" width="9.2" height="15" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+<text x="301.6" y="92.5" font-size="8.8" text-anchor="start" class="m">2.8k</text>
+<path d="M352 4V102" fill="none" stroke="#4A5A6A" stroke-width="1.3" stroke-dasharray="3 3"/>
+<text x="366" y="10" font-size="8.2" text-anchor="start" class="m mu">WHAT THE TASK COSTS, IN FULL-PRICE TOKENS</text>
+<text x="366" y="36" font-size="9.6" text-anchor="start">No cache</text>
+<rect x="424" y="24" width="222.5" height="17" rx="3" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.5"/>
+<text x="652.5" y="36.5" font-size="9.2" text-anchor="start" class="m">9.7k</text>
+<text x="366" y="62" font-size="9.6" text-anchor="start">Cached</text>
+<rect x="424" y="50" width="96.1108" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="526.111" y="62.5" font-size="9.2" text-anchor="start" class="m">4.2k</text>
+<text x="366" y="86" font-size="9.2" text-anchor="start">A cached prefix must match token for token. Edit a tool</text>
+<text x="366" y="98" font-size="9.2" text-anchor="start">description mid-task and the next pass pays full price again.</text>
+
+</svg>
+  </div>
+  <div class="card">
+    <h2><span class="chip">04</span>The model picks tools by reading prose<span class="tail">your docstring is now a prompt</span></h2>
+    <div class="g2 desc">
+<div><h3>Weak: searches what, and when?</h3><pre>{"name": "search",
+ "description": "Searches."}</pre><div class="b" style="margin-top:6px"><b>When a tool fails, return the error as its result.</b> The model can fix its own arguments on the next pass. A raised exception ends the task.</div></div>
+<div><h3>Better: purpose, timing, output, limits</h3><pre>__CODE:docs/lectures/slides/week-05-introduction-to-agents.qmd:415:421__</pre></div></div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">05</span>Four loops, and who holds the judgment<span class="tail">never let the worker decide it is finished</span></h2>
+    <svg viewBox="0 0 700 122" role="img" aria-label="Four kinds of loop rising left to right: turn-based, goal-based, time-based and proactive, each with what starts it and what stops it.">
+<defs><marker id="k3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="42" width="173" height="78" rx="7" fill="#E6EEFA" stroke="#071429" stroke-width="1.8"/>
+<text x="10" y="59" font-size="11.5" text-anchor="start" class="h">TURN-BASED</text>
+<text x="10" y="75" font-size="7.6" text-anchor="start" class="m mu">STARTS</text>
+<text x="51" y="75" font-size="9.2" text-anchor="start">a person&#8217;s prompt</text>
+<text x="10" y="90" font-size="7.6" text-anchor="start" class="m mu">STOPS</text>
+<text x="51" y="90" font-size="9.2" text-anchor="start">the model says done;</text>
+<text x="51" y="102" font-size="9.2" text-anchor="start">you check the work</text>
+<rect x="176" y="29" width="173" height="91" rx="7" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="185" y="46" font-size="11.5" text-anchor="start" class="h">GOAL-BASED</text>
+<text x="185" y="62" font-size="7.6" text-anchor="start" class="m mu">STARTS</text>
+<text x="226" y="62" font-size="9.2" text-anchor="start">a prompt with criteria</text>
+<text x="185" y="77" font-size="7.6" text-anchor="start" class="m mu">STOPS</text>
+<text x="226" y="77" font-size="9.2" text-anchor="start">an evaluator passes it,</text>
+<text x="226" y="89" font-size="9.2" text-anchor="start">or max turns</text>
+<rect x="351" y="16" width="173" height="104" rx="7" fill="#FDF3DA" stroke="#071429" stroke-width="1.8"/>
+<text x="360" y="33" font-size="11.5" text-anchor="start" class="h">TIME-BASED</text>
+<text x="360" y="49" font-size="7.6" text-anchor="start" class="m mu">STARTS</text>
+<text x="401" y="49" font-size="9.2" text-anchor="start">a schedule</text>
+<text x="360" y="64" font-size="7.6" text-anchor="start" class="m mu">STOPS</text>
+<text x="401" y="64" font-size="9.2" text-anchor="start">you cancel it, or</text>
+<text x="401" y="76" font-size="9.2" text-anchor="start">the work runs out</text>
+<rect x="526" y="3" width="173" height="117" rx="7" fill="#FAE5DE" stroke="#071429" stroke-width="1.8"/>
+<text x="535" y="20" font-size="11.5" text-anchor="start" class="h">PROACTIVE</text>
+<text x="535" y="36" font-size="7.6" text-anchor="start" class="m mu">STARTS</text>
+<text x="576" y="36" font-size="9.2" text-anchor="start">an event, nobody there</text>
+<text x="535" y="51" font-size="7.6" text-anchor="start" class="m mu">STOPS</text>
+<text x="576" y="51" font-size="9.2" text-anchor="start">each task hits its goal;</text>
+<text x="576" y="63" font-size="9.2" text-anchor="start">runs until turned off</text>
+<text x="1" y="14" font-size="9.4" text-anchor="start">Each step removes a person, so each</text>
+<text x="1" y="26" font-size="9.4" text-anchor="start">step needs more verification.</text>
+<path d="M170 11H196" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#k3)"/>
+
+</svg>
+  </div>
+  <div class="card">
+    <h2><span class="chip">06</span>Climb one step at a time<span class="tail">cheapest to debug on the left</span></h2>
+    <div class="g2" style="grid-template-columns:1.15fr 1fr;gap:14px;align-items:center"><div class="g3"><div class="box "><h3>One call</h3><div class="b">No loop. Try this first.</div></div><div class="box blue"><h3>Workflow</h3><div class="b">You fix the sequence in code.</div></div><div class="box gold"><h3>Agent</h3><div class="b">The model picks the steps as it goes.</div></div></div><div><div class="eyebrow" style="margin-bottom:4px">Tokens against a chat, per Anthropic</div><svg viewBox="0 0 330 64" role="img" aria-label="Token use relative to chat: one agent about 4 times, multi-agent about 15 times.">
+<defs><marker id="k5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="0" y="15" font-size="9.6" text-anchor="start">Chat</text>
+<rect x="62" y="3" width="15.2" height="16" rx="3" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/>
+<text x="83.2" y="15" font-size="9.6" text-anchor="start" class="m">1x</text>
+<text x="0" y="37" font-size="9.6" text-anchor="start">One agent</text>
+<rect x="62" y="25" width="60.8" height="16" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="128.8" y="37" font-size="9.6" text-anchor="start" class="m">4x</text>
+<text x="0" y="59" font-size="9.6" text-anchor="start">Multi-agent</text>
+<rect x="62" y="47" width="228" height="16" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/>
+<text x="296" y="59" font-size="9.6" text-anchor="start" class="m">15x</text>
+
+</svg></div></div>
+  </div>
+  <div class="card">
+    <h2><span class="chip">07</span>Spend 50,000 tokens, report back 200<span class="tail">sub-agents buy budget and a clean view</span></h2>
+    <svg viewBox="0 0 700 121" role="img" aria-label="A parent agent sends a sub-agent one prompt string. The sub-agent reads dozens of files in its own window and returns only its final message.">
+<defs><marker id="k4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="1" width="200" height="118" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="1.8"/>
+<text x="13" y="18" font-size="11.5" text-anchor="start" class="h">PARENT AGENT</text>
+<rect x="13" y="27" width="104" height="16" rx="4" fill="#fff" stroke="#4A5A6A" stroke-width="1.2"/>
+<text x="20" y="38.5" font-size="9" text-anchor="start">its system prompt</text>
+<rect x="13" y="47" width="104" height="16" rx="4" fill="#fff" stroke="#4A5A6A" stroke-width="1.2"/>
+<text x="20" y="58.5" font-size="9" text-anchor="start">its conversation</text>
+<rect x="13" y="67" width="104" height="16" rx="4" fill="#fff" stroke="#4A5A6A" stroke-width="1.2"/>
+<text x="20" y="78.5" font-size="9" text-anchor="start">its tool results</text>
+<text x="125" y="48" font-size="9.2" text-anchor="start">none of</text>
+<text x="125" y="60" font-size="9.2" text-anchor="start">this crosses</text>
+<text x="13" y="105" font-size="9.6" text-anchor="start">Its window grows by one paragraph.</text>
+<path d="M204 40H312" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k4)"/>
+<text x="258" y="20" font-size="9.4" text-anchor="middle">IN: one prompt</text>
+<text x="258" y="32" font-size="9.4" text-anchor="middle">string</text>
+<path d="M312 88H205" fill="none" stroke="#2456A6" stroke-width="2" marker-end="url(#b4)"/>
+<text x="258" y="102" font-size="9.4" text-anchor="middle">OUT: the final</text>
+<text x="258" y="114" font-size="9.4" text-anchor="middle">message only</text>
+<rect x="317" y="1" width="210" height="118" rx="8" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="329" y="18" font-size="11.5" text-anchor="start" class="h">SUB-AGENT</text>
+<text x="329" y="33" font-size="8.8" text-anchor="start">its own prompt and tools, plus AGENTS.md</text>
+<rect x="329" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="346" y="42" width="14" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="0.8"/>
+<rect x="363" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="380" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="397" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="414" y="42" width="14" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="0.8"/>
+<rect x="431" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="448" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="465" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="482" y="42" width="14" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="0.8"/>
+<rect x="499" y="42" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="329" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="346" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="363" y="59" width="14" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="0.8"/>
+<rect x="380" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="397" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="414" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="431" y="59" width="14" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="0.8"/>
+<rect x="448" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="465" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="482" y="59" width="14" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="0.8"/>
+<rect x="499" y="59" width="14" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="0.8"/>
+<text x="329" y="91" font-size="9.4" text-anchor="start">dozens of files read, calls made,</text>
+<text x="329" y="104" font-size="9.4" text-anchor="start">all of it dropped at the end</text>
+<text x="540" y="18" font-size="8.2" text-anchor="start" class="m mu">WORTH IT FOR</text>
+<text x="540" y="31" font-size="9.4" text-anchor="start">parallel work, or more</text>
+<text x="540" y="43" font-size="9.4" text-anchor="start">than one window holds</text>
+<text x="540" y="66" font-size="8.2" text-anchor="start" class="m mu">POOR FIT</text>
+<text x="540" y="79" font-size="9.4" text-anchor="start">steps that depend on each</text>
+<text x="540" y="91" font-size="9.4" text-anchor="start">other, shared context,</text>
+<text x="540" y="103" font-size="9.4" text-anchor="start">most coding tasks</text>
+
+</svg>
+  </div>
+  <div class="card">
+    <h2><span class="chip">08</span>The architecture moved into the harness<span class="tail">none of these is a prompt pattern</span></h2>
+    <table><tr><th style="width:20%">You decide</th><th style="width:29%">You set</th><th style="width:20%">You decide</th><th style="width:31%">You set</th></tr>
+<tr><td>Should it plan first?</td><td>A to-do tool, or a plan mode</td><td>What may it touch?</td><td>Permission modes and rules per tool</td></tr>
+<tr><td>How hard should it think?</td><td>An effort setting per agent</td><td>Who sees what?</td><td>Sub-agents with their own windows</td></tr>
+<tr><td>When must it stop?</td><td><code>max_turns</code>, a dollar cap, an evaluator</td><td>What survives a long run?</td><td>Compaction, plus memory files</td></tr></table>
+  </div>
+  <div class="card">
+    <h2><span class="chip">09</span>A pipeline fails loudly. A loop bills you.<span class="tail">most fixes are a few lines</span></h2>
+    <table><tr><th style="width:18%">What goes wrong</th><th style="width:40%">What it looks like</th><th style="width:42%">What to put in the harness</th></tr>
+<tr><td><b>No termination</b></td><td>Retries a broken tool until the money is gone</td><td>Cap iterations. The highest-value line in the loop</td></tr>
+<tr><td><b>Thrashing</b></td><td>Two tools keep undoing each other</td><td>Same tool, same arguments, three times: stop</td></tr>
+<tr><td><b>Runaway cost</b></td><td>One task costs 200x the average</td><td>Ceilings on tokens, dollars, and wall-clock time</td></tr>
+<tr><td><b>Compounding error</b></td><td>A wrong fact on pass 2 is settled truth by pass 9</td><td>Log every pass, so you can find pass 2</td></tr>
+<tr><td><b>Lost context</b></td><td>Compaction drops the rule the task needed</td><td>Keep goals, decisions, open errors, and file paths</td></tr>
+<tr><td><b>Unsafe action</b></td><td>The model deletes the thing. The tool let it</td><td>A person approves deletes, payments, and sends</td></tr></table>
+  </div>
+  <div class="card">
+    <h2><span class="chip">10</span>Lab: write the loop, then never touch it<span class="tail">basic-agents, 100 points, no API keys</span></h2>
+    <div class="g3"><div class="box "><h3>Your loop</h3><div class="b">One <code>get_weather</code> tool. Three questions that need 1, 2, and 3 calls.</div></div><div class="box gold"><h3>Your meter</h3><div class="b">Count tokens and passes per question.</div></div><div class="box blue"><h3>Their loop</h3><div class="b">The same agent on Strands, then a LangGraph graph to read and extend.</div></div></div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 5 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 5 deck, which links the papers and docs. Panel 03 uses the deck&#8217;s example sizes and prices caching from its table. Performance figures are vendor reports.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> the Model Context Protocol (MCP) for tools you did not write, and Agent2Agent (A2A) for agents you do not own.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

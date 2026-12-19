@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 8 infographic: agent evals in practice</title>
+<style>
+__FONTS__
+__CSS__
+#front{gap:12px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 8 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">From one bad trace<br>to a <span class="hl">shipped</span> fix</h1>
+      <p class="sub">Meru, a personal assistant that runs on one machine, was asked for the last email sent. It searched the user&#8217;s files instead. This side follows the failure from log to fix. Turn over for the evidence.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 8 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 8 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>The wrong route starved the turn<span class="tail">a real turn from the agent&#8217;s logs</span></h2>
+    <svg viewBox="0 0 700 150" role="img" aria-label="The question goes to a router, which picks search. The agent loop searches the user files and never calls the Gmail tools, so the answer cannot know the email.">
+      <defs><marker id="fa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="fr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="fb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="42" width="134" height="56" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+      <text x="68" y="66" font-size="10.4" text-anchor="middle">&#8220;what was the last</text><text x="68" y="80" font-size="10.4" text-anchor="middle">email I sent?&#8221;</text>
+      <path d="M138 70H160" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <rect x="164" y="38" width="96" height="64" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/><text x="212.0" y="62.2" font-size="11.5" class="h" text-anchor="middle" style="fill:#fff">ROUTER</text><text x="212.0" y="75.2" font-size="9" text-anchor="middle" style="fill:#fff">a 2B model picks</text><text x="212.0" y="87.2" font-size="9" text-anchor="middle" style="fill:#fff">one of four routes</text>
+      <path d="M263 70C282 70 280 20 298 20" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <path d="M263 70C282 70 280 55 298 55" fill="none" stroke="#B5432A" stroke-width="2.4" marker-end="url(#fr)"/>
+      <path d="M263 70C282 70 280 90 298 90" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <path d="M263 70C282 70 280 125 298 125" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <rect x="304" y="7" width="94" height="26" rx="6" fill="#fff" stroke="#4A5A6A" stroke-width="1.3"/><text x="351" y="23.5" font-size="10" class="m" text-anchor="middle">direct</text>
+      <rect x="304" y="42" width="94" height="26" rx="6" fill="#FAE5DE" stroke="#B5432A" stroke-width="2.2"/><text x="351" y="58.5" font-size="10" class="m" text-anchor="middle">search</text>
+      <rect x="304" y="77" width="94" height="26" rx="6" fill="#fff" stroke="#4A5A6A" stroke-width="1.3"/><text x="351" y="93.5" font-size="10" class="m" text-anchor="middle">tools</text>
+      <rect x="304" y="112" width="94" height="26" rx="6" fill="#fff" stroke="#4A5A6A" stroke-width="1.3"/><text x="351" y="128.5" font-size="10" class="m" text-anchor="middle">search+tools</text>
+      <path d="M401 55H436" fill="none" stroke="#B5432A" stroke-width="2.4" marker-end="url(#fr)"/>
+      <rect x="442" y="24" width="118" height="62" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/><text x="501.0" y="47.2" font-size="11.5" class="h" text-anchor="middle">AGENT LOOP</text><text x="501.0" y="60.2" font-size="9.4" text-anchor="middle">searches the user's</text><text x="501.0" y="72.2" font-size="9.4" text-anchor="middle">files: wrong place</text>
+      <path d="M563 55H584" fill="none" stroke="#B5432A" stroke-width="2.4" marker-end="url(#fr)"/>
+      <rect x="590" y="24" width="108" height="62" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/><text x="644.0" y="47.2" font-size="11.5" class="h" text-anchor="middle">ANSWER</text><text x="644.0" y="60.2" font-size="9.4" text-anchor="middle">cannot know</text><text x="644.0" y="72.2" font-size="9.4" text-anchor="middle">the email</text>
+      <rect x="442" y="104" width="118" height="38" rx="8" fill="#fff" stroke="#4A5A6A" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="501" y="120" font-size="10.2" text-anchor="middle">Gmail tools</text>
+      <text x="501" y="134" font-size="9.2" class="mu" text-anchor="middle">never called</text>
+      <path d="M501 88V101" fill="none" stroke="#4A5A6A" stroke-width="1.5" stroke-dasharray="3 3"/>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>The evidence was there, split in two<span class="tail">rule <b>top</b> became rule <b>marginal</b></span></h2>
+    <svg viewBox="0 0 700 170" role="img" aria-label="The router gave search 0.473, tools 0.260, search plus tools 0.218 and direct 0.049. The top rule picks search. The marginal rule sums tools and search plus tools to 0.478, above the 0.25 bar.">
+      <defs><marker id="ga" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="gr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="gb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <text x="0" y="10" font-size="8.2" class="m mu">FOUR PROBABILITIES, ONE REAL TURN</text>
+      <text x="86" y="31" font-size="9.8" class="m" text-anchor="end">search</text><rect x="92" y="20" width="141.9" height="15" rx="2" fill="#2456A6" stroke="#071429" stroke-width="1.3"/><text x="238.9" y="31.5" font-size="9.4" class="m">0.473</text>
+      <text x="86" y="53" font-size="9.8" class="m" text-anchor="end">tools</text><rect x="92" y="42" width="78.0" height="15" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/><text x="175.0" y="53.5" font-size="9.4" class="m">0.260</text>
+      <text x="86" y="75" font-size="9.8" class="m" text-anchor="end">search+tools</text><rect x="92" y="64" width="65.4" height="15" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/><text x="162.4" y="75.5" font-size="9.4" class="m">0.218</text>
+      <text x="86" y="97" font-size="9.8" class="m" text-anchor="end">direct</text><rect x="92" y="86" width="14.7" height="15" rx="2" fill="#C9C6BC" stroke="#071429" stroke-width="1.3"/><text x="111.7" y="97.5" font-size="9.4" class="m">0.049</text>
+      <rect x="1" y="116" width="274" height="50" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/>
+      <text x="12" y="133" font-size="10.4" class="h">OLD RULE: TAKE THE TOP ONE</text>
+      <text x="12" y="151" font-size="10">search wins at 0.473. No Gmail tools.</text>
+      <path d="M292 2V166" stroke="#4A5A6A" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <text x="306" y="10" font-size="8.2" class="m mu">NEW RULE: ASK TWO YES/NO QUESTIONS, SUM THE EVIDENCE</text>
+      <text x="306" y="35" font-size="10.4">Needs search?</text>
+      <rect x="392" y="23" width="141.9" height="16" rx="2" fill="#2456A6" stroke="#071429" stroke-width="1.3"/>
+      <rect x="533.9" y="23" width="65.4" height="16" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+      <text x="605" y="35" font-size="10" class="m">0.691</text>
+      <text x="462" y="35" font-size="9" class="m" text-anchor="middle" style="fill:#fff">0.473</text>
+      <text x="566" y="35" font-size="9" class="m" text-anchor="middle">0.218</text>
+      <path d="M482 17V45" stroke="#B5432A" stroke-width="2.2"/>
+      <text x="482" y="56" font-size="8.8" class="m" text-anchor="middle" style="fill:#B5432A">bar 0.30</text>
+      <text x="645" y="35" font-size="11" class="h" style="fill:#2456A6">YES</text>
+      <text x="306" y="86" font-size="10.4">Needs tools?</text>
+      <rect x="392" y="74" width="78" height="16" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+      <rect x="470" y="74" width="65.4" height="16" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+      <text x="541" y="86" font-size="10" class="m">0.478</text>
+      <text x="431" y="86" font-size="9" class="m" text-anchor="middle">0.260</text>
+      <text x="503" y="86" font-size="9" class="m" text-anchor="middle">0.218</text>
+      <path d="M467 68V96" stroke="#B5432A" stroke-width="2.2"/>
+      <text x="467" y="107" font-size="8.8" class="m" text-anchor="middle" style="fill:#B5432A">bar 0.25</text>
+      <text x="645" y="86" font-size="11" class="h" style="fill:#2456A6">YES</text>
+      <rect x="306" y="116" width="393" height="50" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+      <text x="317" y="133" font-size="10.4" class="h">TWO YESES: ROUTE = SEARCH+TOOLS</text>
+      <text x="317" y="151" font-size="10">The turn gets Gmail. The model&#8217;s evidence never changed.</text>
+    </svg>
+  </div>
+
+  <div class="g4 tiles">
+    <div class="box tile"><div class="n">162</div><div class="l">labeled questions, 34 to 48 per route. The slowest artifact to make, and the most valuable.</div></div>
+    <div class="box tile"><div class="n">1 token</div><div class="l">per routing decision. The router never writes JSON.</div></div>
+    <div class="box tile"><div class="n">$0</div><div class="l">spent on LLM judges. With labels, code scores every metric.</div></div>
+    <div class="box tile"><div class="n">38</div><div class="l">golden questions replayed after any change.</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>One trace is an anecdote; grep finds the class<span class="tail">classify before you fix</span></h2>
+    <div class="g2" style="grid-template-columns:1.06fr 1fr;gap:12px">
+      <pre>__CODE:docs/lectures/slides/week-08-agent-evals-in-practice.qmd:104:115__</pre>
+      <div>
+        <div class="li"><span class="num">1</span><span><b>Find.</b> Loop over the log files. Count routes, slow turns, and failed tool calls.</span></div>
+        <div class="li"><span class="num">2</span><span><b>Group.</b> &#8220;Text alex that I&#8217;m on my way&#8221; went to search too. That makes it a class.</span></div>
+        <div class="li"><span class="num">3</span><span><b>Name it</b> as something you can measure: taking the top pick throws away evidence split across routes.</span></div>
+        <div class="li"><span class="num">4</span><span><b>Build the eval,</b> then the patch. Two eyeballed answers prove nothing.</span></div>
+        <div class="box gold" style="margin-top:7px;padding:5px 9px"><div class="b">The trace store is a folder of JSONL files. One <code>trace_id</code> ties a turn together.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>Ask a small model for one token<span class="tail">a 2B router, read from its logits</span></h2>
+    <div class="g2">
+      <div class="box"><h3>Ask for JSON, and it can fail three ways</h3><div class="b">Broken JSON. A fifth route it made up. A confident wrong answer that looks like a right one.</div></div>
+      <div class="box blue"><h3>Ask for A, B, C, or D, and read the odds</h3><div class="b">Log probabilities give all four routes a score, so a decision rule has something to work with.</div></div>
+    </div>
+    <div class="bar"><b>Calibrate it.</b> Dividing the logits by 1.25 brings stated confidence closer to real accuracy. Below 0.45 the router stops guessing and offers search+tools, which costs more tokens and starves no turn.</div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">05</span>The whole loop fits on one laptop<span class="tail">every box is a file or a command in a public repo</span></h2>
+    <svg viewBox="0 0 700 138" role="img" aria-label="Eight steps in a loop: traces, a failure, a class, a labeled set, a harness, a change, a regression suite, ship, and back to traces.">
+      <defs><marker id="la" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="lr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="lb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="4" width="140" height="54" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/><text x="71.0" y="23.0" font-size="11" class="h" text-anchor="middle">TRACES</text><text x="71.0" y="36.0" font-size="9.4" text-anchor="middle">every turn and</text><text x="71.0" y="48.0" font-size="9.4" text-anchor="middle">tool call, logged</text>
+      <rect x="187" y="4" width="140" height="54" rx="8" fill="#FAE5DE" stroke="#071429" stroke-width="2"/><text x="257.0" y="23.0" font-size="11" class="h" text-anchor="middle">A FAILURE</text><text x="257.0" y="36.0" font-size="9.4" text-anchor="middle">one real turn,</text><text x="257.0" y="48.0" font-size="9.4" text-anchor="middle">routed wrong</text>
+      <rect x="373" y="4" width="140" height="54" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/><text x="443.0" y="23.0" font-size="11" class="h" text-anchor="middle">A CLASS</text><text x="443.0" y="36.0" font-size="9.4" text-anchor="middle">grep finds</text><text x="443.0" y="48.0" font-size="9.4" text-anchor="middle">its siblings</text>
+      <rect x="559" y="4" width="140" height="54" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/><text x="629.0" y="23.0" font-size="11" class="h" text-anchor="middle">A LABELED SET</text><text x="629.0" y="36.0" font-size="9.4" text-anchor="middle">162 questions,</text><text x="629.0" y="48.0" font-size="9.4" text-anchor="middle">fit / held-out</text>
+      <rect x="559" y="82" width="140" height="54" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/><text x="629.0" y="101.0" font-size="11" class="h" text-anchor="middle">A HARNESS</text><text x="629.0" y="114.0" font-size="9.4" text-anchor="middle">missed rate, accuracy,</text><text x="629.0" y="126.0" font-size="9.4" text-anchor="middle">calibration</text>
+      <rect x="373" y="82" width="140" height="54" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2"/><text x="443.0" y="101.0" font-size="11" class="h" text-anchor="middle">A CHANGE</text><text x="443.0" y="114.0" font-size="9.4" text-anchor="middle">marginal rule,</text><text x="443.0" y="126.0" font-size="9.4" text-anchor="middle">behind a flag</text>
+      <rect x="187" y="82" width="140" height="54" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/><text x="257.0" y="101.0" font-size="11" class="h" text-anchor="middle">REGRESSION</text><text x="257.0" y="114.0" font-size="9.4" text-anchor="middle">38 golden</text><text x="257.0" y="126.0" font-size="9.4" text-anchor="middle">questions</text>
+      <rect x="1" y="82" width="140" height="54" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/><text x="71.0" y="101.0" font-size="11" class="h" text-anchor="middle">SHIP</text><text x="71.0" y="114.0" font-size="9.4" text-anchor="middle">and keep</text><text x="71.0" y="126.0" font-size="9.4" text-anchor="middle">logging</text>
+      <path d="M143 31H183" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M185 109H145" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M329 31H369" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M371 109H331" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M515 31H555" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M557 109H517" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M629 60V78" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+      <path d="M71 80V62" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#la)"/>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">06</span>Accuracy fell, and the change shipped<span class="tail">one 46-turn test set; small numbers</span></h2>
+    <div class="g2" style="grid-template-columns:1.5fr 1fr;gap:14px">
+      <div><svg viewBox="0 0 440 172" role="img" aria-label="Held-out results as turns out of 46. Exact matches fell from 35 to 34. Missed turns fell from 9 to 7. Extra search rose from 6 to 8. Extra tools rose from 0 to 1.">
+      <defs><marker id="ca" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="cr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="cb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <text x="0" y="16" font-size="10.6" class="h">Exact route</text><text x="0" y="29" font-size="9" class="mu">accuracy</text><rect x="150" y="2" width="190.2" height="13" rx="2" fill="#C9C6BC" stroke="#071429" stroke-width="1.2"/><text x="345.21739130434787" y="12.5" font-size="9.6" class="m">35</text><rect x="150" y="18" width="184.7826086956522" height="13" rx="2" fill="#2456A6" stroke="#071429" stroke-width="1.2"/><text x="339.7826086956522" y="28.5" font-size="9.6" class="m">34</text>
+      <text x="0" y="58" font-size="10.6" class="h">Missed</text><text x="0" y="71" font-size="9" class="mu">lacked what it needed</text><rect x="150" y="44" width="48.9" height="13" rx="2" fill="#C9C6BC" stroke="#071429" stroke-width="1.2"/><text x="203.91304347826087" y="54.5" font-size="9.6" class="m">9</text><rect x="150" y="60" width="38.04347826086956" height="13" rx="2" fill="#B5432A" stroke="#071429" stroke-width="1.2"/><text x="193.04347826086956" y="70.5" font-size="9.6" class="m">7</text>
+      <text x="0" y="100" font-size="10.6" class="h">Extra search</text><text x="0" y="113" font-size="9" class="mu">cheap over-offer</text><rect x="150" y="86" width="32.6" height="13" rx="2" fill="#C9C6BC" stroke="#071429" stroke-width="1.2"/><text x="187.6086956521739" y="96.5" font-size="9.6" class="m">6</text><rect x="150" y="102" width="43.47826086956522" height="13" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/><text x="198.47826086956522" y="112.5" font-size="9.6" class="m">8</text>
+      <text x="0" y="142" font-size="10.6" class="h">Extra tools</text><text x="0" y="155" font-size="9" class="mu">costly over-offer</text><text x="155.0" y="138.5" font-size="9.6" class="m">0</text><rect x="150" y="144" width="5.434782608695652" height="13" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/><text x="160.43478260869566" y="154.5" font-size="9.6" class="m">1</text>
+      <rect x="262" y="62" width="12" height="10" rx="2" fill="#C9C6BC" stroke="#071429" stroke-width="1.1"/>
+      <text x="280" y="71" font-size="9.4">top (old rule)</text>
+      <rect x="262" y="78" width="5" height="10" rx="0" fill="#2456A6"/>
+      <rect x="267" y="78" width="4" height="10" rx="0" fill="#B5432A"/>
+      <rect x="271" y="78" width="4" height="10" rx="0" fill="#E2B93B"/>
+      <text x="280" y="87" font-size="9.4">marginal (new rule)</text>
+      <text x="262" y="104" font-size="8.6" class="m mu">turns out of 46 held out</text>
+    </svg></div>
+      <div>
+        <p><b>The two errors cost different things.</b> An over-offered turn still succeeds and spends more tokens. A missed turn fails with any model.</p>
+        <p style="margin-top:5px">So the eval scored the harm itself. Missed fell from 0.196 to 0.152 while accuracy slipped from 0.761 to 0.739.</p>
+        <div class="box gold" style="margin-top:7px;padding:5px 9px"><div class="b">Extra tools rose 2.2 points, inside the 3-point limit. The old rule stays one config line away.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Tune on one set, report on the other<span class="tail">then read every changed row</span></h2>
+    <div class="g2" style="gap:16px">
+      <div><svg viewBox="0 0 345 48" role="img" aria-label="Of every ten rows per route, rows 3, 6 and 9 are held out.">
+      <defs><marker id="sa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="sr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="sb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1.0" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="15.5" y="18" font-size="10" class="m" text-anchor="middle">1</text><rect x="35.6" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="50.1" y="18" font-size="10" class="m" text-anchor="middle">2</text><rect x="70.2" y="1" width="29" height="26" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/><text x="84.7" y="18" font-size="10" class="m" text-anchor="middle">3</text><rect x="104.8" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="119.3" y="18" font-size="10" class="m" text-anchor="middle">4</text><rect x="139.4" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="153.9" y="18" font-size="10" class="m" text-anchor="middle">5</text><rect x="174.0" y="1" width="29" height="26" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/><text x="188.5" y="18" font-size="10" class="m" text-anchor="middle">6</text><rect x="208.6" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="223.1" y="18" font-size="10" class="m" text-anchor="middle">7</text><rect x="243.2" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="257.7" y="18" font-size="10" class="m" text-anchor="middle">8</text><rect x="277.8" y="1" width="29" height="26" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.5"/><text x="292.3" y="18" font-size="10" class="m" text-anchor="middle">9</text><rect x="312.4" y="1" width="29" height="26" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.5"/><text x="326.9" y="18" font-size="10" class="m" text-anchor="middle">10</text>
+      <rect x="1" y="36" width="10" height="9" rx="2" fill="#E6EEFA" stroke="#071429" stroke-width="1.2"/>
+      <text x="16" y="44" font-size="9.4">fit: 114 rows</text>
+      <rect x="96" y="36" width="10" height="9" rx="2" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+      <text x="111" y="44" font-size="9.4">held out: 48 rows</text>
+      <text x="345" y="44" font-size="8.2" class="m mu" text-anchor="end">every ten rows, per route</text>
+    </svg><p style="margin-top:4px">Pick thresholds and temperature on the fit rows. Held-out rows play no part in any pick. New rows go at the end, so no row switches sides.</p></div>
+      <div><svg viewBox="0 0 345 48" role="img" aria-label="Of 14 questions routed differently, seven improved, six got worse and one failed differently.">
+      <defs><marker id="ta" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="tr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="tb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1.0" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="25.7" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="50.4" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="75.1" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="99.8" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="124.5" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="149.2" y="1" width="19.5" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.5"/><rect x="173.9" y="1" width="19.5" height="26" rx="5" fill="#B5432A" stroke="#071429" stroke-width="1.5"/><rect x="198.6" y="1" width="19.5" height="26" rx="5" fill="#B5432A" stroke="#071429" stroke-width="1.5"/><rect x="223.29999999999998" y="1" width="19.5" height="26" rx="5" fill="#B5432A" stroke="#071429" stroke-width="1.5"/><rect x="248.0" y="1" width="19.5" height="26" rx="5" fill="#B5432A" stroke="#071429" stroke-width="1.5"/><rect x="272.7" y="1" width="19.5" height="26" rx="5" fill="#B5432A" stroke="#071429" stroke-width="1.5"/><rect x="297.4" y="1" width="19.5" height="26" rx="5" fill="#B5432A" stroke="#071429" stroke-width="1.5"/><rect x="322.09999999999997" y="1" width="19.5" height="26" rx="5" fill="#C9C6BC" stroke="#071429" stroke-width="1.5"/>
+      <rect x="1" y="36" width="10" height="9" rx="2" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+      <text x="16" y="44" font-size="9.4">7 better</text>
+      <rect x="76" y="36" width="10" height="9" rx="2" fill="#B5432A" stroke="#071429" stroke-width="1.2"/>
+      <text x="91" y="44" font-size="9.4">6 worse</text>
+      <rect x="150" y="36" width="10" height="9" rx="2" fill="#C9C6BC" stroke="#071429" stroke-width="1.2"/>
+      <text x="165" y="44" font-size="9.4">1 fails a new way</text>
+    </svg><p style="margin-top:4px">Of 153 scored questions, 14 changed route. &#8220;Text alex that I&#8217;m on my way&#8221; now gets tools. &#8220;What documents do you have indexed&#8221; gets tools it has no use for.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>Two suites guard two different things<span class="tail">code grades both, no judge needed</span></h2>
+    <div class="g2" style="grid-template-columns:1.12fr 1fr;gap:12px">
+      <pre>__CODE:docs/lectures/slides/week-08-agent-evals-in-practice.qmd:338:341__</pre>
+      <div>
+        <div class="li"><span class="num">1</span><span><b>The router alone.</b> <code>make router-eval</code> asks if the route is right. Run it after a router change.</span></div>
+        <div class="li"><span class="num">2</span><span><b>The whole agent.</b> <code>meru check</code> grades route, tools, and answer. Run it after any change: a prompt edit can break a turn without touching the router.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>A passing check let a false date through<span class="tail">know which layer each check lives in</span></h2>
+    <div class="g3">
+      <div class="box blue"><h3>Code checks</h3><div class="b">The route broke, a tool vanished, the answer lost a key word.</div><div class="r">Run on every change. 36 of 38 passed.</div></div>
+      <div class="box"><h3>LLM judges</h3><div class="b">The answer names Canberra, then invents a date.</div><div class="r">Run on a schedule.</div></div>
+      <div class="box"><h3>People</h3><div class="b">The judge itself drifts. Compare its scores with yours.</div><div class="r">Run to calibrate the judges.</div></div>
+    </div>
+    <div class="bar">The check wanted &#8220;Canberra&#8221; and got it. The answer also said Canberra became the capital <b>in 1980</b>. It was selected in 1908 and became the seat of government in 1927.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>Write the footnote that weakens your case<span class="tail">three habits to copy</span></h2>
+    <div class="g3">
+      <div class="box"><h3>Say what else changed</h3><div class="b">Another rule had already fixed the email turn. The doc says so, and rests its case on the class.</div></div>
+      <div class="box"><h3>Name the expiry</h3><div class="b">&#8220;Revisit with labelled turns from real transcripts.&#8221; The next maintainer knows when to reopen it.</div></div>
+      <div class="box gold"><h3>Ship behind a flag</h3><div class="b"><code>decision = &quot;marginal&quot;</code> sits in config. Undoing a wrong call takes one edit.</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 8 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and sources</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 8 deck, which links the agent&#8217;s public repo and the papers. Results come from one agent and one small labeled set. Turn counts in panel 06 are the deck&#8217;s rates times 46.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> agent deployment and sandboxes. Put an agent in a container, serve it over two endpoints, and pick how strong that box must be.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

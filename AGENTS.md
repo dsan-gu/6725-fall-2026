@@ -15,7 +15,9 @@ A course website plus lecture materials. There is no application code to ship.
 - `build_site.py` converts that Markdown into a hand-designed static site in `site/`.
 - Lecture slides are **Quarto reveal.js decks** at `docs/lectures/slides/week-NN-*.qmd`,
   rendered by `render_slides.sh` into self-contained `docs/assets/html/week<N>.html`.
-- `site/` and `docs/assets/html/` are **build output**. Never hand-edit them; edit the
+- Weekly infographics come from `docs/infographics/src/week-NN.html`, built by
+  `scripts/build_infographics.py` into `docs/infographics/posters/`.
+- `site/`, `docs/assets/html/`, and `docs/infographics/posters/` are **build output**. Never hand-edit them; edit the
   source and rebuild.
 
 ## Dev environment
@@ -29,6 +31,8 @@ A course website plus lecture materials. There is no application code to ship.
 - **Render all slide decks:** `./render_slides.sh`
   - Quarto is located automatically; override with `QUARTO_BIN=/path/to/quarto ./render_slides.sh`.
   - Renders every deck listed in the `week_files` array at the top of the script.
+- **Build an infographic:** `uv run --script scripts/build_infographics.py --week N`
+  (add `--final` for the PNGs and PDF)
 - **Build the site:** `uv run python build_site.py` (writes `site/`)
 - **Preview locally:** `python3 -m http.server 9999 -d site` then open <http://127.0.0.1:9999/>
 - **Deploy:** see `.siteupload` for the exact `rsync` command to georgetown.domains.

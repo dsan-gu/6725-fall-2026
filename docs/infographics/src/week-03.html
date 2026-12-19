@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3 infographic: RAG and agentic RAG</title>
+<style>
+__FONTS__
+__CSS__
+#front{gap:11px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 3 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">It never read your files.<br><span class="hl">Fetch</span>, then answer.</h1>
+      <p class="sub">A language model knows what it read in training and nothing since. Retrieval augmented generation (RAG) looks up the right passages and puts them in the prompt. Turn over for search that holds up.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 3 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 3 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>The model&#8217;s knowledge stops on one day<span class="tail">the gap where hallucinations start</span></h2>
+    <svg viewBox="0 0 700 90" role="img" aria-label="A timeline: training data ends at the cutoff. Later events and private data sit outside it.">
+<defs><marker id="ai1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<rect x="1" y="14" width="330" height="44" rx="9" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+<text x="166" y="33" font-size="11.5" text-anchor="middle" class="h">WHAT THE MODEL READ IN TRAINING</text>
+<text x="166" y="48" font-size="9.6" text-anchor="middle">public text, up to one day</text>
+<path d="M345 4V70" fill="none" stroke="#B5432A" stroke-width="2.4"/>
+<text x="345" y="83" font-size="8.4" text-anchor="middle" class="m mu">TRAINING CUTOFF</text>
+<rect x="360" y="14" width="164" height="44" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2"/>
+<text x="442.0" y="33.1" font-size="11" text-anchor="middle" class="h">AFTER THE CUTOFF</text>
+<text x="442.0" y="47.1" font-size="9.5" text-anchor="middle">this morning&#8217;s outage</text>
+<rect x="535" y="14" width="164" height="44" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="617.0" y="33.1" font-size="11" text-anchor="middle" class="h">NEVER PUBLIC</text>
+<text x="617.0" y="47.1" font-size="9.5" text-anchor="middle">your wiki, your sales data</text>
+<text x="543" y="75" font-size="9.6" text-anchor="middle">Ask about these and the model must look them up, or guess.</text>
+<path d="M1 72H288" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai1)"/>
+<text x="1" y="86" font-size="8.4" class="m mu">time</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>RAG: retrieve, add to the prompt, then generate<span class="tail">retrieval augmented generation</span></h2>
+    <svg viewBox="0 0 700 181" role="img" aria-label="Two pipelines. Ingestion: files, chunk, embed, vector database. Query: question, embed, search the database, prompt with chunks, cited answer.">
+<defs><marker id="ai2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="10" font-size="8.4" class="m mu">PREPARE ONCE</text>
+<text x="0" y="122" font-size="8.4" class="m mu">ANSWER EVERY REQUEST</text>
+<rect x="1" y="17" width="104" height="50" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="53.0" y="39.3" font-size="11.5" text-anchor="middle" class="h">YOUR FILES</text>
+<text x="53.0" y="53.3" font-size="9.5" text-anchor="middle">PDFs, wikis, tickets</text>
+<path d="M108 42H133" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="136" y="17" width="104" height="50" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="188.0" y="39.3" font-size="11.5" text-anchor="middle" class="h">CHUNK</text>
+<text x="188.0" y="53.3" font-size="9.5" text-anchor="middle">256-1024 tokens</text>
+<path d="M243 42H268" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="271" y="17" width="104" height="50" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="323.0" y="39.3" font-size="11.5" text-anchor="middle" class="h">EMBED</text>
+<text x="323.0" y="53.3" font-size="9.5" text-anchor="middle">one vector each</text>
+<rect x="406" y="17" width="293" height="50" rx="9" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="553" y="38" font-size="13" text-anchor="middle" class="h">VECTOR DATABASE</text>
+<text x="553" y="54" font-size="9.6" text-anchor="middle">every chunk, searchable by meaning</text>
+<path d="M374 42H403" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="1.0" y="129" width="104" height="50" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="53.0" y="151.3" font-size="11.5" text-anchor="middle" class="h">QUESTION</text>
+<text x="53.0" y="165.3" font-size="9.5" text-anchor="middle">from your user</text>
+<path d="M108.0 154H146.5" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="149.5" y="129" width="104" height="50" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="201.5" y="151.3" font-size="11.5" text-anchor="middle" class="h">EMBED</text>
+<text x="201.5" y="165.3" font-size="9.5" text-anchor="middle">the same model</text>
+<path d="M256.5 154H295.0" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="298.0" y="129" width="104" height="50" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/>
+<text x="350.0" y="151.3" font-size="11.5" text-anchor="middle" class="h">SEARCH</text>
+<text x="350.0" y="165.3" font-size="9.5" text-anchor="middle">finds top chunks</text>
+<path d="M405.0 154H443.5" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="446.5" y="129" width="104" height="50" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/>
+<text x="498.5" y="151.3" font-size="11.5" text-anchor="middle" class="h">PROMPT</text>
+<text x="498.5" y="165.3" font-size="9.5" text-anchor="middle">question + chunks</text>
+<path d="M553.5 154H592.0" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<rect x="595.0" y="129" width="104" height="50" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2"/>
+<text x="647.0" y="151.3" font-size="11.5" text-anchor="middle" class="h">ANSWER</text>
+<text x="647.0" y="165.3" font-size="9.5" text-anchor="middle">cites its sources</text>
+<path d="M323 126V98Q323 92 329 92H447Q453 92 453 86V71" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<text x="388" y="87" font-size="9.2" text-anchor="middle" class="mu">query vector</text>
+<path d="M540 69V98Q540 104 534 104H508Q502 104 502 110V126" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai2)"/>
+<text x="548" y="98" font-size="9.2" class="mu">matching chunks come back</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>Nearby vectors mean similar things<span class="tail">toy vectors of two numbers; real ones run 384 to 3,072</span></h2>
+    <svg viewBox="0 0 700 93" role="img" aria-label="Cosine similarity: taxi fares 0.998, congestion pricing 0.974, pizza 0.578, Knicks 0.354. The top two go into the prompt.">
+<defs><marker id="ai3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<rect x="1" y="14" width="196" height="74" rx="9" fill="#FDF3DA" stroke="#071429" stroke-width="2"/>
+<text x="12" y="31" font-size="8.4" class="m mu">QUERY</text>
+<text x="12" y="48" font-size="12.5">&#8220;What happened to</text>
+<text x="12" y="64" font-size="12.5">cab prices?&#8221;</text>
+<text x="212" y="9" font-size="8.4" class="m mu">DOCUMENT</text>
+<text x="424" y="9" font-size="8.4" class="m mu">COSINE SIMILARITY TO THE QUERY</text>
+<text x="212" y="27.5" font-size="10">Taxi fares rose 4% in January</text>
+<rect x="424" y="16" width="204.6" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+<text x="635.59" y="27.5" font-size="9.4" class="m">0.998</text>
+<text x="212" y="46.5" font-size="10">Congestion pricing cut traffic</text>
+<rect x="424" y="35" width="199.7" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+<text x="630.67" y="46.5" font-size="9.4" class="m">0.974</text>
+<text x="212" y="65.5" font-size="10">Best pizza slices in Brooklyn</text>
+<rect x="424" y="54" width="118.5" height="14" rx="3" fill="#fff" stroke="#4A5A6A" stroke-width="1.3" stroke-dasharray="3 2"/>
+<text x="549.49" y="65.5" font-size="9.4" class="m">0.578</text>
+<text x="212" y="84.5" font-size="10">The Knicks won last night</text>
+<rect x="424" y="73" width="72.6" height="14" rx="3" fill="#fff" stroke="#4A5A6A" stroke-width="1.3" stroke-dasharray="3 2"/>
+<text x="503.57" y="84.5" font-size="9.4" class="m">0.354</text>
+</svg><div class="b" style="margin-top:4px">&#8220;Cab&#8221; matches &#8220;taxi&#8221; with no word in common. The two gold documents go into the prompt, and the model answers from them.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>Host the embedding model or rent it<span class="tail">use the same model for documents and questions</span></h2>
+    <div class="g2"><div class="box "><h3>Host it</h3><div class="b">Text never leaves your machines. Ollama runs <code>nomic-embed-text</code> (768 dimensions, 260 MB) on a laptop.</div><div class="r">You take on the GPUs and the upkeep</div></div><div class="box "><h3>Call an API</h3><div class="b">OpenAI, Cohere, Voyage AI, and Gemini take text and return vectors. Pay per token, run nothing.</div><div class="r">Your text goes to the provider, and its rate limits apply</div></div></div>
+  </div>
+
+  <div class="g4 tiles">
+    <div class="box tile"><div class="n">256&#8211;1024</div><div class="l">tokens per chunk. Larger dilutes the match; smaller loses context.</div></div>
+    <div class="box tile"><div class="n">10&#8211;20%</div><div class="l">overlap between neighbors, so no idea gets cut in half.</div></div>
+    <div class="box tile"><div class="n">49%</div><div class="l">fewer failed retrievals with contextual retrieval, Anthropic reports.</div></div>
+    <div class="box tile"><div class="n">67%</div><div class="l">fewer once you add a reranker on top, from the same report.</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">05</span>Tell each chunk where it came from<span class="tail">contextual retrieval, published by Anthropic</span></h2>
+    <div class="g2">
+      <div class="box"><h3>Chunk, cut loose</h3><div class="b">&#8220;The company attributed this growth to their new AI product line launched in Q2.&#8221;</div><div class="r">Which company? What growth? Search cannot tell.</div></div>
+      <div class="box blue"><h3>Chunk, with context added</h3><div class="b">&#8220;<b>This chunk is from Acme Corp&#8217;s Q3 earnings report. It discusses revenue growth of 15%.</b> The company attributed this growth...&#8221;</div><div class="r">A model writes the bold part before you embed.</div></div>
+    </div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">06</span>Run keyword and vector search together<span class="tail">each one misses what the other finds</span></h2>
+    <div class="g2">
+      <div class="box gold"><h3>&#8220;error E4021 in billing&#8221;</h3><div class="b"><b>Keyword search wins.</b> Embeddings put E4021 and E4012 almost on top of each other. BM25 finds the literal string.</div><div class="r">Use it for product IDs, error codes, names, legal citations</div></div>
+      <div class="box blue"><h3>&#8220;car won&#8217;t start&#8221;</h3><div class="b"><b>Vector search wins.</b> The manual says &#8220;vehicle ignition failure.&#8221; No word matches, and the meaning does.</div><div class="r">Use it for synonyms, paraphrase, other languages</div></div>
+    </div>
+    <div class="b" style="margin-top:6px"><b>BM25 multiplies three signals:</b> how rare the term is, how often the document repeats it (with a ceiling), and how short the document is.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Fuse the ranks and ignore the scores<span class="tail">reciprocal rank fusion, then a reranker</span></h2>
+    <svg viewBox="0 0 700 111" role="img" aria-label="Two rankings are merged by reciprocal rank fusion. D2 scores 0.0325, D7 0.0323, D5 0.0161, D9 0.0159. A reranker then reorders the shortlist.">
+<defs><marker id="ai4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="9" font-size="8.4" class="m mu">KEYWORD RANKING (BM25)</text>
+<rect x="1" y="15" width="56" height="30" rx="6" fill="#FDF3DA" stroke="#071429" stroke-width="1.4"/>
+<text x="29" y="34.5" font-size="10.5" text-anchor="middle" class="m">1. D7</text>
+<rect x="63" y="15" width="56" height="30" rx="6" fill="#E2B93B" stroke="#071429" stroke-width="2.2"/>
+<text x="91" y="34.5" font-size="10.5" text-anchor="middle" class="m">2. D2</text>
+<rect x="125" y="15" width="56" height="30" rx="6" fill="#FDF3DA" stroke="#071429" stroke-width="1.4"/>
+<text x="153" y="34.5" font-size="10.5" text-anchor="middle" class="m">3. D9</text>
+<text x="0" y="71" font-size="8.4" class="m mu">VECTOR RANKING</text>
+<rect x="1" y="77" width="56" height="30" rx="6" fill="#E2B93B" stroke="#071429" stroke-width="2.2"/>
+<text x="29" y="96.5" font-size="10.5" text-anchor="middle" class="m">1. D2</text>
+<rect x="63" y="77" width="56" height="30" rx="6" fill="#E6EEFA" stroke="#071429" stroke-width="1.4"/>
+<text x="91" y="96.5" font-size="10.5" text-anchor="middle" class="m">2. D5</text>
+<rect x="125" y="77" width="56" height="30" rx="6" fill="#E6EEFA" stroke="#071429" stroke-width="1.4"/>
+<text x="153" y="96.5" font-size="10.5" text-anchor="middle" class="m">3. D7</text>
+<path d="M188 30H216V61H234" fill="none" stroke="#071429" stroke-width="1.8" marker-end="url(#ai4)"/>
+<path d="M188 92H216V61" fill="none" stroke="#071429" stroke-width="1.8"/>
+<rect x="238" y="32" width="106" height="58" rx="9" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="291" y="58" font-size="9.6" text-anchor="middle" class="m" style="fill:#fff">1 / (60 + rank)</text>
+<text x="291" y="75" font-size="9.6" text-anchor="middle" style="fill:#fff">add both lists</text>
+<path d="M347 61H368" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai4)"/>
+<text x="376" y="9" font-size="8.4" class="m mu">FUSED SCORE</text>
+<text x="376" y="28.5" font-size="10.5" class="m">D2</text>
+<rect x="398" y="16" width="94.2" height="17" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<text x="498.25" y="28.5" font-size="9.6" class="m">0.0325</text>
+<text x="376" y="52.5" font-size="10.5" class="m">D7</text>
+<rect x="398" y="40" width="93.7" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="497.67" y="52.5" font-size="9.6" class="m">0.0323</text>
+<text x="376" y="76.5" font-size="10.5" class="m">D5</text>
+<rect x="398" y="64" width="46.7" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="450.69" y="76.5" font-size="9.6" class="m">0.0161</text>
+<text x="376" y="100.5" font-size="10.5" class="m">D9</text>
+<rect x="398" y="88" width="46.1" height="17" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.2"/>
+<text x="450.11" y="100.5" font-size="9.6" class="m">0.0159</text>
+<path d="M548 61H572" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai4)"/>
+<rect x="576" y="32" width="123" height="58" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2"/>
+<text x="637.5" y="52.1" font-size="11" text-anchor="middle" class="h">RERANKER</text>
+<text x="637.5" y="66.1" font-size="9.2" text-anchor="middle">reads the query and</text>
+<text x="637.5" y="78.1" font-size="9.2" text-anchor="middle">each text together</text>
+</svg><div class="bar">D2 tops one list and comes second in the other, so it beats D7 by a hair. The reranker is slow, so give it a <b>shortlist of about 50</b>.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>A layered graph skips most comparisons<span class="tail">HNSW, an approximate nearest neighbor index</span></h2>
+    <svg viewBox="0 0 700 124" role="img" aria-label="Three graph layers. The search starts in the sparse top layer, hops toward the query, and drops down until layer 0.">
+<defs><marker id="ai5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<path d="M70 36L100 4H430L400 36Z" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="0" y="24" font-size="8.6" class="m mu">LAYER 2</text>
+<path d="M130 20L250 14" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M250 14L375 24" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<circle cx="130" cy="20" r="3.4" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<circle cx="250" cy="14" r="3.4" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<circle cx="375" cy="24" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<path d="M70 78L100 46H430L400 78Z" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="0" y="66" font-size="8.6" class="m mu">LAYER 1</text>
+<path d="M115 66L165 56" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M165 56L250 60" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M250 60L305 68" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M305 68L345 56" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M345 56L390 62" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<circle cx="115" cy="66" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="165" cy="56" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="250" cy="60" r="3.4" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<circle cx="305" cy="68" r="3.4" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<circle cx="345" cy="56" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="390" cy="62" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<path d="M70 120L100 88H430L400 120Z" fill="#E6EEFA" stroke="#16305C" stroke-width="1.4"/>
+<text x="0" y="108" font-size="8.6" class="m mu">LAYER 0</text>
+<path d="M100 110L125 98" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M125 98L155 108" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M155 108L185 96" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M185 96L215 110" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M215 110L250 100" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M250 100L275 110" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M275 110L305 98" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M305 98L322 110" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M322 110L345 100" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M345 100L368 110" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M368 110L395 98" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<circle cx="100" cy="110" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="125" cy="98" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="155" cy="108" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="185" cy="96" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="215" cy="110" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="250" cy="100" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="275" cy="110" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="305" cy="98" r="3.4" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<circle cx="322" cy="110" r="3.4" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<circle cx="345" cy="100" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="368" cy="110" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<circle cx="395" cy="98" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.3"/>
+<path d="M134 19.5L244 14.6" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#ab5)"/>
+<path d="M250 18V54" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#ab5)" stroke-dasharray="4 3"/>
+<path d="M254 61L300 67.3" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#ab5)"/>
+<path d="M305 72V92" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#ab5)" stroke-dasharray="4 3"/>
+<path d="M306.5 101L319.5 106" fill="none" stroke="#B5432A" stroke-width="2"/>
+<circle cx="322" cy="110" r="7" fill="none" stroke="#B5432A" stroke-width="2"/>
+<text x="130" y="33" font-size="9" text-anchor="middle">start</text>
+<path d="M446 2V122" fill="none" stroke="#4A5A6A" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="460" y="14" font-size="11" class="h">Top layers hop far.</text>
+<text x="460" y="28" font-size="9.8">A few points, long links.</text>
+<text x="460" y="56" font-size="11" class="h">Lower layers refine.</text>
+<text x="460" y="70" font-size="9.8">More points, shorter links.</text>
+<text x="460" y="98" font-size="11" class="h">Layer 0 holds every vector.</text>
+<text x="460" y="112" font-size="9.8">Stop at the nearest one found.</text>
+</svg><div class="b" style="margin-top:5px">A few dozen comparisons replace millions. The index finds the true neighbors almost every time.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Fix the question before you blame the index<span class="tail">query rewriting</span></h2>
+    <table>
+      <tr><th style="width:16%">Move</th><th>What you send to search</th></tr>
+      <tr><td><b>Expand</b></td><td>The question plus synonyms and related terms.</td></tr>
+      <tr><td><b>Split</b></td><td>Several simple questions in place of one tangled one.</td></tr>
+      <tr><td><b>Resolve</b></td><td>&#8220;What about its pricing?&#8221; becomes &#8220;What is Pinecone&#8217;s pricing?&#8221;</td></tr>
+      <tr><td><b>HyDE</b></td><td>A made-up answer. Documents match documents better than questions do.</td></tr>
+      <tr><td><b>Filter</b></td><td>Names, dates, and IDs pulled out of the question and matched as metadata.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>Check whether you need RAG at all<span class="tail">then pick the smallest store that works</span></h2>
+    <div class="g3">
+      <div class="box gold"><h3>Under 200K tokens</h3><div class="b">Put the whole knowledge base in the prompt. You pay for those tokens on every request.</div></div>
+      <div class="box "><h3>Laptop or lab</h3><div class="b">Chroma, FAISS, or Qdrant embedded. No server to run.</div></div>
+      <div class="box blue"><h3>Production</h3><div class="b">pgvector if you run Postgres. Pinecone or turbopuffer for no ops. Milvus for billions of vectors.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">11</span>Lab: build it, break it, fix it<span class="tail">no API key, no cloud call</span></h2>
+    <div class="g3">
+      <div class="box "><h3>Build</h3><div class="b">Load, chunk, embed, index, retrieve, answer. Ollama and Qdrant, on your laptop.</div></div>
+      <div class="box "><h3>Break</h3><div class="b">Make the model hallucinate on purpose and watch it happen.</div></div>
+      <div class="box "><h3>Fix</h3><div class="b">Add metadata filters and query rewriting. Ask again.</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 3 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 3 deck, which links the papers and tools. Panels 03 and 07 use toy documents; panel 08 is a sketch.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> advanced RAG: scoring it with RAGAS, querying SQL and graphs, and agentic RAG.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

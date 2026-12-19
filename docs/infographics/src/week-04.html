@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 infographic: advanced RAG</title>
+<style>
+__FONTS__
+__CSS__
+
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 4 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">One lookup is a guess.<br>A <span class="hl">loop</span> can recover.</h1>
+      <p class="sub">Last week&#8217;s pipeline searched once and hoped. This week the model decides what to look up, reads the result, and looks again. Turn over for how to score it and when to pay for it.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 4 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 4 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>Put the model in charge of the search<span class="tail">a model, tools, and a loop make an agent</span></h2>
+    <svg viewBox="0 0 700 196" role="img" aria-label="One-shot RAG retrieves once then generates. Agentic RAG loops: the model picks a tool, reads the result, and looks again until it can answer.">
+<defs><marker id="ai1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="10" font-size="8.4" class="m mu">ONE SHOT: THE QUERY IS A GUESS</text>
+<rect x="1" y="16" width="112" height="38" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="57.0" y="32.6" font-size="11" text-anchor="middle" class="h">QUESTION</text>
+<text x="57.0" y="45.6" font-size="9.2" text-anchor="middle">as typed</text>
+<path d="M116 35H143" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<rect x="146" y="16" width="112" height="38" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="202.0" y="32.6" font-size="11" text-anchor="middle" class="h">RETRIEVE</text>
+<text x="202.0" y="45.6" font-size="9.2" text-anchor="middle">once, up front</text>
+<path d="M261 35H288" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<rect x="291" y="16" width="150" height="38" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="366.0" y="32.6" font-size="11" text-anchor="middle" class="h">GENERATE</text>
+<text x="366.0" y="45.6" font-size="9.2" text-anchor="middle">from whatever came back</text>
+<text x="456" y="32" font-size="9.8">If the chunks are wrong, the model</text>
+<text x="456" y="45" font-size="9.8">writes the answer anyway.</text>
+<path d="M0 66H700" fill="none" stroke="#4A5A6A" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="0" y="82" font-size="8.4" class="m mu">AGENTIC: THE MODEL ASKS, READS, AND ASKS AGAIN</text>
+<rect x="1" y="104" width="92" height="50" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="47.0" y="126.3" font-size="11.5" text-anchor="middle" class="h">QUESTION</text>
+<text x="47.0" y="140.3" font-size="9.5" text-anchor="middle">from your user</text>
+<rect x="116" y="90" width="458" height="104" rx="11" fill="#E6EEFA" stroke="#16305C" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M96 129H138" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<rect x="142" y="101" width="112" height="56" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="198.0" y="120.5" font-size="12" text-anchor="middle" class="h" style="fill:#fff">MODEL</text>
+<text x="198.0" y="134.5" font-size="9.4" text-anchor="middle" style="fill:#fff">decides what</text>
+<text x="198.0" y="146.5" font-size="9.4" text-anchor="middle" style="fill:#fff">it needs next</text>
+<rect x="294" y="101" width="122" height="56" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="355.0" y="120.5" font-size="12" text-anchor="middle" class="h">TOOL</text>
+<text x="355.0" y="134.5" font-size="9.4" text-anchor="middle">vector search, SQL,</text>
+<text x="355.0" y="146.5" font-size="9.4" text-anchor="middle">grep, web, API</text>
+<rect x="456" y="101" width="106" height="56" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="509.0" y="120.5" font-size="12" text-anchor="middle" class="h">READ</text>
+<text x="509.0" y="134.5" font-size="9.4" text-anchor="middle">does this answer</text>
+<text x="509.0" y="146.5" font-size="9.4" text-anchor="middle">the question?</text>
+<path d="M257 129H290" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<path d="M419 129H452" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<path d="M509 159V171Q509 177 503 177H204Q198 177 198 171V161" fill="none" stroke="#B5432A" stroke-width="2.2" marker-end="url(#ab1)"/>
+<rect x="296" y="167" width="118" height="20" rx="9.5" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.4"/>
+<text x="355" y="180.5" font-size="9.6" text-anchor="middle">not yet: look again</text>
+<path d="M564 129H592" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai1)"/>
+<rect x="596" y="104" width="103" height="50" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="647.5" y="126.3" font-size="11.5" text-anchor="middle" class="h">ANSWER</text>
+<text x="647.5" y="140.3" font-size="9.5" text-anchor="middle">once it has enough</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>One retrieval fails in four ways<span class="tail">and you will not see the failure</span></h2>
+    <div class="g4">
+      <div class="box "><h3>It guesses</h3><div class="b">You pick what to fetch before anyone has read a word.</div></div>
+      <div class="box "><h3>It stops short</h3><div class="b">&#8220;How did our Q3 compare to Acme&#8217;s?&#8221; needs two reports.</div></div>
+      <div class="box "><h3>It ignores leads</h3><div class="b">One document cites another. The pipeline cannot follow.</div></div>
+      <div class="box "><h3>It hides errors</h3><div class="b">Wrong chunks raise no error, and the answer floats free.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>Match the retriever to the shape of the data<span class="tail">a vector search cannot compute an average</span></h2>
+    <div class="g3">
+      <div class="box"><svg viewBox="0 0 200 44" role="img" aria-label="Dots in a vector space with the query near a cluster">
+<defs><marker id="ai2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<circle cx="30" cy="30" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+<circle cx="48" cy="14" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+<circle cx="66" cy="34" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+<circle cx="120" cy="16" r="3.4" fill="#E2B93B" stroke="#071429" stroke-width="1.1"/>
+<circle cx="136" cy="28" r="3.4" fill="#E2B93B" stroke="#071429" stroke-width="1.1"/>
+<circle cx="112" cy="32" r="3.4" fill="#E2B93B" stroke="#071429" stroke-width="1.1"/>
+<circle cx="172" cy="12" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+<circle cx="184" cy="34" r="3.4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+<circle cx="124" cy="25" r="18" fill="none" stroke="#2456A6" stroke-width="1.6" stroke-dasharray="3 2"/>
+<circle cx="124" cy="25" r="3.4" fill="#2456A6"/>
+</svg><h3 style="margin-top:5px">Text: vector search</h3><div class="b">Finds passages close in meaning.</div><div class="r">&#8220;What does the contract say about termination?&#8221;</div></div>
+      <div class="box"><svg viewBox="0 0 200 44" role="img" aria-label="A table with one highlighted column">
+<defs><marker id="ai3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<rect x="40" y="2.0" width="29" height="9.4" rx="1" fill="#071429" stroke="#071429" stroke-width="1"/>
+<rect x="70" y="2.0" width="29" height="9.4" rx="1" fill="#071429" stroke="#071429" stroke-width="1"/>
+<rect x="100" y="2.0" width="29" height="9.4" rx="1" fill="#071429" stroke="#071429" stroke-width="1"/>
+<rect x="130" y="2.0" width="29" height="9.4" rx="1" fill="#071429" stroke="#071429" stroke-width="1"/>
+<rect x="40" y="12.4" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="70" y="12.4" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="100" y="12.4" width="29" height="9.4" rx="1" fill="#E2B93B" stroke="#071429" stroke-width="1"/>
+<rect x="130" y="12.4" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="40" y="22.8" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="70" y="22.8" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="100" y="22.8" width="29" height="9.4" rx="1" fill="#E2B93B" stroke="#071429" stroke-width="1"/>
+<rect x="130" y="22.8" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="40" y="33.2" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="70" y="33.2" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+<rect x="100" y="33.2" width="29" height="9.4" rx="1" fill="#E2B93B" stroke="#071429" stroke-width="1"/>
+<rect x="130" y="33.2" width="29" height="9.4" rx="1" fill="#fff" stroke="#071429" stroke-width="1"/>
+</svg><h3 style="margin-top:5px">Tables: SQL</h3><div class="b">Counts, sums, and averages every row.</div><div class="r">&#8220;What was the average trip distance in December?&#8221;</div></div>
+      <div class="box"><svg viewBox="0 0 200 44" role="img" aria-label="A small graph">
+<defs><marker id="ai4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<path d="M40 22L90 10" fill="none" stroke="#071429" stroke-width="1.4"/>
+<path d="M40 22L90 36" fill="none" stroke="#071429" stroke-width="1.4"/>
+<path d="M90 10L152 22" fill="none" stroke="#071429" stroke-width="1.4"/>
+<circle cx="40" cy="22" r="6" fill="#2456A6" stroke="#071429" stroke-width="1.4"/>
+<circle cx="90" cy="10" r="6" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<circle cx="90" cy="36" r="6" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+<circle cx="152" cy="22" r="6" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+</svg><h3 style="margin-top:5px">Relations: graph</h3><div class="b">Walks from one entity to the next.</div><div class="r">&#8220;Who did Bohr work with, and on what?&#8221;</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>The database counts; the model explains<span class="tail">SQL RAG, on NYC taxi trips</span></h2>
+    <svg viewBox="0 0 700 95" role="img" aria-label="The model turns a question into SQL from the schema. The database computes 3.18 miles. Errors go back to the model for one retry.">
+<defs><marker id="ai5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<rect x="1" y="8" width="118" height="58" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="60.0" y="28.3" font-size="11.5" text-anchor="middle" class="h">QUESTION</text>
+<text x="60.0" y="42.3" font-size="9.5" text-anchor="middle">average trip distance</text>
+<text x="60.0" y="54.3" font-size="9.5" text-anchor="middle">on December 11?</text>
+<path d="M122 37H146" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai5)"/>
+<rect x="150" y="8" width="108" height="58" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/>
+<text x="204.0" y="28.3" font-size="11.5" text-anchor="middle" class="h">MODEL</text>
+<text x="204.0" y="42.3" font-size="9.5" text-anchor="middle">sees the schema,</text>
+<text x="204.0" y="54.3" font-size="9.5" text-anchor="middle">never the rows</text>
+<path d="M261 37H285" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai5)"/>
+<rect x="289" y="3" width="192" height="68" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text xml:space="preserve" x="300" y="19" font-size="9.8" class="m" style="fill:#F0CF6B">SELECT AVG(trip_distance)</text>
+<text xml:space="preserve" x="300" y="33" font-size="9.8" class="m" style="fill:#fff">FROM trips</text>
+<text xml:space="preserve" x="300" y="47" font-size="9.8" class="m" style="fill:#fff">WHERE pickup_date =</text>
+<text xml:space="preserve" x="300" y="61" font-size="9.8" class="m" style="fill:#9CC0F5">  '2024-12-11';</text>
+<path d="M484 37H508" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai5)"/>
+<rect x="512" y="8" width="92" height="58" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="558.0" y="28.3" font-size="11.5" text-anchor="middle" class="h">DATABASE</text>
+<text x="558.0" y="42.3" font-size="9.5" text-anchor="middle">reads 100K+</text>
+<text x="558.0" y="54.3" font-size="9.5" text-anchor="middle">rows, exactly</text>
+<path d="M607 37H626" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai5)"/>
+<rect x="630" y="8" width="69" height="58" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="664.5" y="35.6" font-size="15" text-anchor="middle" class="h">3.18</text>
+<text x="664.5" y="49.6" font-size="9.5" text-anchor="middle">miles</text>
+<path d="M558 69V78Q558 84 552 84H210Q204 84 204 78V70" fill="none" stroke="#B5432A" stroke-width="2" marker-end="url(#ab5)"/>
+<rect x="312" y="75" width="166" height="18" rx="9" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.4"/>
+<text x="395" y="87.5" font-size="9.4" text-anchor="middle">SQL error: hand it back, retry</text>
+</svg><div class="bar">Give it <b>read-only credentials</b>, an allow-list of tables, and a check on every statement. Add past question-and-SQL pairs as examples.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">05</span>A graph keeps the links that chunks cut<span class="tail">Graph RAG</span></h2>
+    <svg viewBox="0 0 700 107" role="img" aria-label="A graph linking Niels Bohr to Heisenberg to the uncertainty principle, plus the Copenhagen Institute and Pauli.">
+<defs><marker id="ai6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<path d="M78 40H176" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#ai6)"/>
+<text x="122" y="33" font-size="8.3" text-anchor="middle">collaborated with</text>
+<path d="M254 40H348" fill="none" stroke="#2456A6" stroke-width="2.2" marker-end="url(#ai6)"/>
+<text x="299" y="34" font-size="8.8" text-anchor="middle">co-developed</text>
+<path d="M40 56V76" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<text x="46" y="70" font-size="8.8">founded</text>
+<rect x="1" y="28" width="76" height="24" rx="12" fill="#E6EEFA" stroke="#071429" stroke-width="1.8"/>
+<text x="39.0" y="43.8" font-size="9.8" text-anchor="middle">Niels Bohr</text>
+<rect x="180" y="28" width="72" height="24" rx="12" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="216.0" y="43.8" font-size="9.8" text-anchor="middle">Heisenberg</text>
+<rect x="352" y="28" width="113" height="24" rx="12" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/>
+<text x="408.5" y="43.8" font-size="9.8" text-anchor="middle">uncertainty principle</text>
+<rect x="1" y="80" width="118" height="24" rx="12" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="60.0" y="95.8" font-size="9.8" text-anchor="middle">Copenhagen Institute</text>
+<rect x="180" y="80" width="50" height="24" rx="12" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="205.0" y="95.8" font-size="9.8" text-anchor="middle">Pauli</text>
+<path d="M177 92H123" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai6)"/>
+<text x="150" y="87" font-size="8.8" text-anchor="middle">visited</text>
+<path d="M474 4V106" fill="none" stroke="#4A5A6A" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="486" y="16" font-size="8.4" class="m mu">LOCAL SEARCH</text>
+<text x="486" y="30.0" font-size="9.6">Start at one entity and walk.</text>
+<text x="486" y="42.5" font-size="9.6">&#8220;Who did Bohr work with?&#8221;</text>
+<text x="486" y="66" font-size="8.4" class="m mu">GLOBAL SEARCH</text>
+<text x="486" y="80.0" font-size="9.6">Read summaries of clusters.</text>
+<text x="486" y="92.5" font-size="9.6">&#8220;What are the main themes?&#8221;</text>
+<text x="1" y="12" font-size="9.8">&#8220;Who did Bohr work with, and on what?&#8221; Follow the blue edges.</text>
+</svg><div class="b" style="margin-top:5px"><b>The price:</b> a model reads every document to extract entities and relations, and you keep the graph in step with the source.</div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">06</span>Score the search and the answer apart<span class="tail">four RAGAS metrics</span></h2>
+    <svg viewBox="0 0 700 114" role="img" aria-label="Context precision and recall score retrieval. Faithfulness compares answer to context. Answer relevancy compares answer to question.">
+<defs><marker id="ai7" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab7" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<g transform="translate(0 -12)">
+<rect x="1" y="38" width="128" height="44" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="65.0" y="57.3" font-size="11.5" text-anchor="middle" class="h">QUESTION</text>
+<text x="65.0" y="71.3" font-size="9.5" text-anchor="middle">what the user asked</text>
+<rect x="286" y="38" width="128" height="44" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/>
+<text x="350.0" y="57.3" font-size="11.5" text-anchor="middle" class="h">CONTEXT</text>
+<text x="350.0" y="71.3" font-size="9.5" text-anchor="middle">what search returned</text>
+<rect x="571" y="38" width="128" height="44" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+<text x="635.0" y="57.3" font-size="11.5" text-anchor="middle" class="h">ANSWER</text>
+<text x="635.0" y="71.3" font-size="9.5" text-anchor="middle">what the model wrote</text>
+<path d="M132 60H282" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai7)"/>
+<path d="M417 60H567" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai7)"/>
+<text x="207" y="22" font-size="9.4" text-anchor="middle">
+<tspan font-weight="700">Precision:</tspan> is each document relevant?</text>
+<text x="207" y="100" font-size="9.4" text-anchor="middle">
+<tspan font-weight="700">Recall:</tspan> did we find all of them?</text>
+<text x="493" y="22" font-size="9.4" text-anchor="middle">
+<tspan font-weight="700">Faithfulness:</tspan> does the context back it?</text>
+<path d="M635 85V108Q635 114 629 114H71Q65 114 65 108V86" fill="none" stroke="#2456A6" stroke-width="2" marker-end="url(#ai7)"/>
+<rect x="440" y="104" width="258" height="20" rx="10" fill="#fff" stroke="#2456A6" stroke-width="1.5"/>
+<text x="569" y="117.5" font-size="9.4" text-anchor="middle">
+<tspan font-weight="700">Answer relevancy:</tspan> does it address the question?</text>
+<text x="207" y="54" font-size="8.4" text-anchor="middle" class="m mu">RETRIEVAL SCORE</text>
+<text x="492" y="54" font-size="8.4" text-anchor="middle" class="m mu">GENERATION SCORE</text>
+</g>
+</svg><div class="bar">Low precision or recall: fix the <b>search</b>. Good context and low faithfulness: fix the <b>generation</b>.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Check the evidence before you trust it<span class="tail">use both: one cleans inputs, one cleans outputs</span></h2>
+    <svg viewBox="0 0 700 101" role="img" aria-label="Corrective RAG grades documents as correct, ambiguous, or incorrect. Self-RAG asks three questions of itself.">
+<defs><marker id="ai8" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ab8" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker></defs>
+<text x="0" y="10" font-size="8.4" class="m mu">CORRECTIVE RAG CHECKS THE DOCUMENTS</text>
+<rect x="1" y="34" width="72" height="44" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="37.0" y="59.9" font-size="10.5" text-anchor="middle" class="h">RETRIEVE</text>
+<path d="M76 56H94" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ai8)"/>
+<rect x="98" y="34" width="72" height="44" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+<text x="134.0" y="60.1" font-size="11" text-anchor="middle" class="h" style="fill:#fff">GRADE</text>
+<path d="M173 56H180V28H190" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai8)"/>
+<rect x="194" y="18" width="146" height="21" rx="6" fill="#E6EEFA" stroke="#071429" stroke-width="1.4"/>
+<text x="202" y="32" font-size="9.4">correct: use it</text>
+<path d="M173 56H180V57H190" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai8)"/>
+<rect x="194" y="47" width="146" height="21" rx="6" fill="#FDF3DA" stroke="#071429" stroke-width="1.4"/>
+<text x="202" y="61" font-size="9.4">ambiguous: add web search</text>
+<path d="M173 56H180V86H190" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai8)"/>
+<rect x="194" y="76" width="146" height="21" rx="6" fill="#FAE5DE" stroke="#071429" stroke-width="1.4"/>
+<text x="202" y="90" font-size="9.4">incorrect: web search only</text>
+<path d="M354 2V104" fill="none" stroke="#4A5A6A" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="366" y="10" font-size="8.4" class="m mu">SELF-RAG CHECKS ITS OWN WORK</text>
+<rect x="367" y="18" width="170" height="21" rx="6" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="452" y="32" font-size="9.4" text-anchor="middle">Do I need to look this up?</text>
+<path d="M540 28.5H556" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai8)"/>
+<text x="562" y="32" font-size="9.4">no: answer now</text>
+<path d="M452 40V45" fill="none" stroke="#071429" stroke-width="1.4"/>
+<rect x="367" y="47" width="170" height="21" rx="6" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="452" y="61" font-size="9.4" text-anchor="middle">Is this document relevant?</text>
+<path d="M540 57.5H556" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai8)"/>
+<text x="562" y="61" font-size="9.4">no: try the next one</text>
+<path d="M452 69V74" fill="none" stroke="#071429" stroke-width="1.4"/>
+<rect x="367" y="76" width="170" height="21" rx="6" fill="#fff" stroke="#071429" stroke-width="1.5"/>
+<text x="452" y="90" font-size="9.4" text-anchor="middle">Does it support my answer?</text>
+<path d="M540 86.5H556" fill="none" stroke="#071429" stroke-width="1.6" marker-end="url(#ai8)"/>
+<text x="562" y="90" font-size="9.4">no: go back and fix it</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>Plan the question, then route each part<span class="tail">cap the rounds; each one costs tokens and time</span></h2>
+    <div class="g2" style="grid-template-columns:1fr 1.5fr;gap:14px"><div><div class="li"><span class="num">1</span><span><b>Split</b> it into smaller questions.</span></div><div class="li"><span class="num">2</span><span><b>Order</b> them. &#8220;Who runs the company that bought X?&#8221; needs the buyer first.</span></div><div class="li"><span class="num">3</span><span><b>Retrieve</b> for each one.</span></div><div class="li"><span class="num">4</span><span><b>Combine</b> the answers.</span></div></div><div><table>
+      <tr><th style="width:74%">Question</th><th>Goes to</th></tr>
+      <tr><td>&#8220;What does our onboarding doc say about VPN?&#8221;</td><td>Vector store</td></tr>
+      <tr><td>&#8220;How many orders shipped last week?&#8221;</td><td>SQL database</td></tr>
+      <tr><td>&#8220;What is the latest vLLM release?&#8221;</td><td>Web search</td></tr>
+      <tr><td>&#8220;What is the status of ticket 4312?&#8221;</td><td>Ticketing API</td></tr>
+    </table></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Pick the cheapest way that can answer<span class="tail">mix them per question</span></h2>
+    <table>
+      <tr><th style="width:13%"></th><th style="width:29%">Classic RAG</th><th style="width:29%">Long context</th><th>Agentic RAG</th></tr>
+      <tr><td><b>Best for</b></td><td>Simple lookups in one clean corpus</td><td>One long document, read whole</td><td>Comparisons across many sources</td></tr>
+      <tr><td><b>Size limit</b></td><td>Millions of documents</td><td>Under 200K tokens</td><td>Whatever its tools can reach</td></tr>
+      <tr><td><b>Cost</b></td><td>Low and steady</td><td>Every token, every query</td><td>Higher, and it varies</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>For code, start with grep<span class="tail">agentic search against embeddings</span></h2>
+    <div class="g3"><div class="box blue"><h3>Agentic search</h3><div class="b">The model runs <code>grep</code>, <code>find</code>, and <code>cat</code>. Nothing to index. Best on code and exact lookups.</div></div><div class="box "><h3>Semantic search</h3><div class="b">Faster per query, and you must keep re-indexing. Best on large piles of loose text.</div></div><div class="box gold"><h3>Both, as tools</h3><div class="b">Expose each one and let the agent choose per question.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">11</span>A graph query draws the path it wants<span class="tail">Cypher, the SQL of graphs</span></h2>
+    <div class="g2"><pre>__CODE:docs/lectures/slides/week-04-advanced-rag.qmd:256:258__</pre><div class="b">Nodes sit in parentheses and relationships in arrows. For more hops, draw a longer chain of arrows. A model can write Cypher from your graph schema, the way it writes SQL.</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">12</span>Buy the standard case, build the odd one<span class="tail">managed RAG</span></h2>
+    <div class="g2">
+      <div class="box "><h3>Buy</h3><div class="b">Plain document Q&amp;A, a small team, no search expert. Try OpenAI file search, Amazon Bedrock Knowledge Bases, or Vertex AI RAG Engine.</div></div>
+      <div class="box blue"><h3>Build</h3><div class="b">Custom chunking or reranking, tuned hybrid search, data that must stay put, or tight costs at scale.</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 4 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 4 deck, which links the papers and tools. The graph in panel 05 is a small teaching example.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> the agent, taken apart: the loop, the harness, tools, context, memory, and planning.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

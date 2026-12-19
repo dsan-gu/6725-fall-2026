@@ -386,6 +386,9 @@ iframe.deck, .content iframe {
   background: #fff;
 }
 
+/* Two stacked A4 pages (794 x 1123 px each, 24 px apart): show them without an inner scrollbar */
+.content iframe.poster { height: auto; aspect-ratio: 794 / 2294; }
+
 .deck-actions { margin: 0.75rem 0 0; font-size: 0.88rem; }
 
 /* --------------------------------------------------------------------------

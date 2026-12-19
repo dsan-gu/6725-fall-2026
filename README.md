@@ -54,6 +54,20 @@ This renders each deck to a self-contained `docs/assets/html/week<N>.html`, whic
 
 If you add or rename a deck, update the `week_files` list at the top of `render_slides.sh`.
 
+## Weekly infographics
+
+Each week gets a two-page A4 infographic. Edit the source in `docs/infographics/src/week-NN.html`; all weeks share `poster.css` in the same folder. The build script needs Google Chrome and checks that both pages fit and both QR codes scan.
+
+```{.bash}
+# Draft: HTML only
+uv run --script scripts/build_infographics.py --week 1
+
+# Final: HTML, two 300 DPI PNGs, and a PDF
+uv run --script scripts/build_infographics.py --week 1 --final
+```
+
+The output goes to `docs/infographics/posters/`. Run `build_site.py` afterward to publish it to `site/`.
+
 ## How to build the site
 
 1. Clone this repository.

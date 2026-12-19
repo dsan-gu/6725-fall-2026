@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10 infographic: A2A and the agent primitives</title>
+<style>
+__FONTS__
+__CSS__
+.w{font-size:7.9px;height:62px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 10 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">Give your agent <span class="hl">peers</span>.<br>Then give it a memory.</h1>
+      <p class="sub">A2A lets one agent hand work to another across teams and frameworks. This side reads it on the wire. Turn over for the five primitives every agent needs, and the one this course had left: memory.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 10 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 10 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>MCP reaches tools; A2A reaches peers<span class="tail">agent-to-agent protocol, version 1.0</span></h2>
+    <svg viewBox="0 0 700 86" role="img" aria-label="Your agent connects down to tools with MCP and sideways to a peer agent with A2A. The peer shows its card and hides its internals.">
+      <defs><marker id="ra" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="rr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="rb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="14" width="120" height="56" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+      <text x="61" y="38" font-size="11" class="h" text-anchor="middle">TOOLS, DATA</text>
+      <text x="61" y="54" font-size="9.4" text-anchor="middle">one call, one result</text>
+      <path d="M246 42H126" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ra)"/>
+      <rect x="160" y="32" width="52" height="20" rx="10" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+      <text x="186" y="46" font-size="10.4" class="m" text-anchor="middle">MCP</text>
+      <rect x="250" y="10" width="150" height="64" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+      <text x="325" y="38" font-size="12.5" class="h" text-anchor="middle" style="fill:#fff">YOUR AGENT</text>
+      <text x="325" y="55" font-size="9.8" text-anchor="middle" style="fill:#E2B93B">speaks both</text>
+      <path d="M403 42H548" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ra)"/>
+      <rect x="449" y="32" width="52" height="20" rx="10" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+      <text x="475" y="46" font-size="10.4" class="m" text-anchor="middle">A2A</text>
+      <rect x="554" y="10" width="145" height="64" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+      <text x="626" y="28" font-size="11" class="h" text-anchor="middle">ANOTHER AGENT</text>
+      <text x="626" y="43" font-size="9.4" text-anchor="middle">public: its agent card</text>
+      <rect x="564" y="50" width="125" height="18" rx="4" fill="#C9C6BC"/>
+      <text x="626" y="62.5" font-size="9.2" text-anchor="middle">private: everything else</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>A task is a conversation that can pause<span class="tail">the server tracks it, so your code need not</span></h2>
+    <svg viewBox="0 0 700 196" role="img" aria-label="A task moves from submitted to working. It can pause in input required or auth required and return to working. It ends completed, failed, canceled or rejected.">
+      <defs><marker id="fa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="fr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="fb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="74" width="132" height="42" rx="8" fill="#fff" stroke="#071429" stroke-width="1.8"/><text x="67.0" y="92" font-size="10.4" class="h" text-anchor="middle">SUBMITTED</text><text x="67.0" y="106" font-size="9.2" text-anchor="middle">accepted, not started</text>
+      <path d="M136 95H252" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <rect x="258" y="74" width="150" height="42" rx="8" fill="#071429" stroke="#071429" stroke-width="1.8"/><text x="333.0" y="92" font-size="10.4" class="h" text-anchor="middle" style="fill:#fff">WORKING</text><text x="333.0" y="106" font-size="9.2" text-anchor="middle" style="fill:#fff">the remote agent runs</text>
+      <rect x="258" y="4" width="150" height="42" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/><text x="333.0" y="22" font-size="10.4" class="h" text-anchor="middle">INPUT_REQUIRED</text><text x="333.0" y="36" font-size="9.2" text-anchor="middle">asks you a question</text>
+      <path d="M306 72V50" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <path d="M360 48V70" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <text x="370" y="58.0" font-size="9.2">answer with</text><text x="370" y="68.5" font-size="9.2">the taskId</text>
+      <rect x="258" y="146" width="150" height="42" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/><text x="333.0" y="164" font-size="10.4" class="h" text-anchor="middle">AUTH_REQUIRED</text><text x="333.0" y="178" font-size="9.2" text-anchor="middle">needs credentials first</text>
+      <path d="M306 118V142" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <path d="M360 144V120" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <rect x="548" y="4" width="150" height="42" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="3.6"/><text x="623.0" y="22" font-size="10.4" class="h" text-anchor="middle">COMPLETED</text><text x="623.0" y="36" font-size="9.2" text-anchor="middle">artifacts attached</text>
+      <rect x="548" y="52" width="150" height="42" rx="8" fill="#FAE5DE" stroke="#071429" stroke-width="3.6"/><text x="623.0" y="70" font-size="10.4" class="h" text-anchor="middle">FAILED</text><text x="623.0" y="84" font-size="9.2" text-anchor="middle">error goes to the client</text>
+      <rect x="548" y="100" width="150" height="42" rx="8" fill="#fff" stroke="#071429" stroke-width="3.6"/><text x="623.0" y="118" font-size="10.4" class="h" text-anchor="middle">CANCELED</text><text x="623.0" y="132" font-size="9.2" text-anchor="middle">client called CancelTask</text>
+      <rect x="1" y="146" width="132" height="42" rx="8" fill="#fff" stroke="#071429" stroke-width="3.6"/><text x="67.0" y="164" font-size="10.4" class="h" text-anchor="middle">REJECTED</text><text x="67.0" y="178" font-size="9.2" text-anchor="middle">the agent declines</text>
+      <path d="M67 118V141" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <path d="M411 88C480 88 490 25 541 25" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <path d="M411 95C480 95 490 73 541 73" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <path d="M411 102C480 102 490 121 541 121" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <text x="548" y="164" font-size="9.6">Gold: paused. Thick border: final.</text>
+      <text x="548" y="178" font-size="9.6">A final task never moves again.</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>You send a message and get a receipt<span class="tail">JSON trimmed to the parts that matter</span></h2>
+    <div class="g3">
+      <div><h3>1. Ask</h3><pre class="w"><span class="t">"method"</span>: <span class="s">"SendMessage"</span>
+<span class="t">"role"</span>:   <span class="s">"ROLE_USER"</span>
+<span class="t">"text"</span>:   <span class="s">"Book a Tokyo trip,</span>
+<span class="s">          May 4-11"</span></pre></div>
+      <div><h3>2. Get a task</h3><pre class="w"><span class="t">"id"</span>: <span class="s">"43667960-d455"</span>
+<span class="t">"status"</span>: {
+  <span class="t">"state"</span>:
+    <span class="s">"TASK_STATE_SUBMITTED"</span> }</pre></div>
+      <div><h3>3. Collect the artifact</h3><pre class="w"><span class="t">"method"</span>: <span class="s">"GetTask"</span>
+<span class="t">"state"</span>:  <span class="s">"TASK_STATE_COMPLETED"</span>
+<span class="t">"name"</span>:   <span class="s">"itinerary.pdf"</span>
+<span class="t">"url"</span>:    <span class="s">"https://storage..."</span></pre></div>
+    </div>
+    <div class="bar"><b>Pick the channel by how long the task runs.</b> Seconds: request and response. Minutes: a server-sent event stream. Hours or days: a webhook, which means your client runs a server too.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>One line turns your agent into a server<span class="tail">week 9&#8217;s weather agent, unchanged</span></h2>
+    <div class="g2" style="gap:10px">
+      <div><h3>Their side: serve it</h3><pre>__CODE:docs/lectures/slides/week-10-a2a-and-agent-primitives.qmd:338:347__</pre></div>
+      <div><h3>Your side: call it as a tool</h3><pre style="font-size:7.3px">__CODE:docs/lectures/slides/week-10-a2a-and-agent-primitives.qmd:393:399__</pre>
+        <p style="margin-top:6px">The server writes the agent card itself: your agent&#8217;s name and description, and one skill per tool.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">05</span>Most blog posts still show the old wire<span class="tail">check the spec before you code</span></h2>
+    <table>
+      <tr><th style=width:24%></th><th style=width:34%>0.x</th><th>1.0</th></tr>
+      <tr><td>Send a message</td><td><code>message/send</code></td><td><code>SendMessage</code></td></tr>
+      <tr><td>Task state</td><td><code>submitted</code></td><td><code>TASK_STATE_SUBMITTED</code></td></tr>
+      <tr><td>Agent card</td><td>Plain JSON, a claim</td><td>Can be signed, so you can verify it</td></tr>
+    </table>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">06</span>Every agent stands on five primitives<span class="tail">a question it cannot answer is a gap</span></h2>
+    <div class="g5">
+      <div class="box" style="background:#E6EEFA;text-align:center;padding:7px 4px"><h3>TOOLS</h3><div class="b">What can it do?</div><div class="mono" style="font-size:8.4px;color:var(--muted);margin-top:3px">week 6</div></div>
+      <div class="box" style="background:#E6EEFA;text-align:center;padding:7px 4px"><h3>IDENTITY</h3><div class="b">Who is it acting as?</div><div class="mono" style="font-size:8.4px;color:var(--muted);margin-top:3px">week 6</div></div>
+      <div class="box" style="background:#E6EEFA;text-align:center;padding:7px 4px"><h3>OBSERVABILITY</h3><div class="b">What did it do?</div><div class="mono" style="font-size:8.4px;color:var(--muted);margin-top:3px">weeks 7, 8</div></div>
+      <div class="box" style="background:#E6EEFA;text-align:center;padding:7px 4px"><h3>DEPLOYMENT</h3><div class="b">Where does it run?</div><div class="mono" style="font-size:8.4px;color:var(--muted);margin-top:3px">week 9</div></div>
+      <div class="box" style="background:#E2B93B;text-align:center;padding:7px 4px"><h3>MEMORY</h3><div class="b">What does it keep?</div><div class="mono" style="font-size:8.4px;color:var(--muted);margin-top:3px">new today</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Memory lives outside the process<span class="tail">the agent restarts; the store does not</span></h2>
+    <svg viewBox="0 0 700 206" role="img" aria-label="Before a turn the read path searches the memory store and injects the top facts into the prompt. After the turn the write path extracts facts and reconciles them into the store.">
+      <defs><marker id="ma" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="mr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="mb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="44" width="190" height="118" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+      <text x="96" y="61" font-size="11.4" class="h" text-anchor="middle">CONTEXT WINDOW</text>
+      <rect x="12" y="68" width="168" height="15" rx="3" fill="#fff" stroke="#071429" stroke-width="1.1"/><text x="96" y="79" font-size="9.2" text-anchor="middle">system prompt</text>
+      <rect x="12" y="86" width="168" height="15" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.1"/><text x="96" y="97" font-size="9.2" text-anchor="middle">retrieved memories</text>
+      <rect x="12" y="104" width="168" height="15" rx="3" fill="#fff" stroke="#071429" stroke-width="1.1"/><text x="96" y="115" font-size="9.2" text-anchor="middle">this session&#8217;s messages</text>
+      <rect x="12" y="122" width="168" height="15" rx="3" fill="#fff" stroke="#071429" stroke-width="1.1"/><text x="96" y="133" font-size="9.2" text-anchor="middle">tool results</text>
+      <text x="96" y="153" font-size="9" class="mu" text-anchor="middle">empties when the session ends</text>
+      <path d="M194 103H232" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ma)"/>
+      <rect x="238" y="76" width="104" height="54" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/><text x="290.0" y="95.2" font-size="11.5" class="h" text-anchor="middle" style="fill:#fff">THE TURN</text><text x="290.0" y="108.2" font-size="9.4" text-anchor="middle" style="fill:#fff">the agent</text><text x="290.0" y="120.2" font-size="9.4" text-anchor="middle" style="fill:#fff">answers</text>
+      <rect x="500" y="44" width="199" height="118" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+      <text x="599.5" y="61" font-size="11.4" class="h" text-anchor="middle">MEMORY STORE</text>
+      <rect x="511" y="69" width="177" height="19" rx="4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+      <text x="599.5" y="82" font-size="9.4" text-anchor="middle">prefers aisle seats</text>
+      <rect x="511" y="92" width="177" height="19" rx="4" fill="#fff" stroke="#071429" stroke-width="1.1"/>
+      <text x="599.5" y="105" font-size="9.4" text-anchor="middle">is a software engineer</text>
+      <text x="599.5" y="127.0" font-size="9.2" class="mu" text-anchor="middle">keyed by user, searchable</text><text x="599.5" y="139.5" font-size="9.2" class="mu" text-anchor="middle">outlives sessions and machines</text>
+      <path d="M600 41V24Q600 16 592 16H104Q96 16 96 24V39" fill="none" stroke="#2456A6" stroke-width="2.4" marker-end="url(#mb)"/>
+      <rect x="212" y="4" width="268" height="24" rx="12" fill="#fff" stroke="#2456A6" stroke-width="1.8"/>
+      <text x="346" y="20" font-size="9.9" text-anchor="middle">READ, before the turn: fetch the top few facts</text>
+      <path d="M290 133V182Q290 190 298 190H592Q600 190 600 182V167" fill="none" stroke="#B5432A" stroke-width="2.4" marker-end="url(#mr)"/>
+      <rect x="306" y="178" width="130" height="24" rx="12" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.8"/>
+      <text x="371" y="194" font-size="9.9" text-anchor="middle">WRITE 1: extract</text>
+      <rect x="452" y="178" width="130" height="24" rx="12" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.8"/>
+      <text x="517" y="194" font-size="9.9" text-anchor="middle">WRITE 2: reconcile</text>
+      <text x="421" y="96" font-size="9.4" text-anchor="middle">The user never</text><text x="421" y="109" font-size="9.4" text-anchor="middle">waits for a write:</text><text x="421" y="122" font-size="9.4" text-anchor="middle">it runs after</text><text x="421" y="135" font-size="9.4" text-anchor="middle">the reply.</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>Four kinds of memory, four jobs<span class="tail">first three quoted from the lab&#8217;s demo run</span></h2>
+    <div class="g4">
+      <div class="box"><h3>Preference</h3><div class="b">What the user likes. A new one should replace the old.</div><div class="r">&#8220;favorite programming language is Python&#8221;</div></div>
+      <div class="box"><h3>Semantic</h3><div class="b">Facts about the user. They go stale and need correcting.</div><div class="r">&#8220;is a software engineer&#8221;</div></div>
+      <div class="box"><h3>Episodic</h3><div class="b">What happened and when. A diary, so it is personal data.</div><div class="r">&#8220;was provided a clean, maintainable scikit-learn example&#8221;</div></div>
+      <div class="box"><h3>Procedural</h3><div class="b">How to behave. AGENTS.md is one you write by hand.</div><div class="r">&#8220;Give temperatures in Celsius first&#8221;</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Reconcile, or the store contradicts itself<span class="tail">both phases are prompts you can edit</span></h2>
+    <svg viewBox="0 0 700 74" role="img" aria-label="A new fact, now prefers window seats, is compared with the stored fact prefers aisle seats. An LLM picks update, so the new fact replaces the old.">
+      <defs><marker id="ua" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="ur" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="ub" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="4" width="172" height="28" rx="6" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.8"/>
+      <text x="87" y="22" font-size="10" text-anchor="middle">new: prefers window seats</text>
+      <rect x="1" y="42" width="172" height="28" rx="6" fill="#E6EEFA" stroke="#16305C" stroke-width="1.8"/>
+      <text x="87" y="60" font-size="10" text-anchor="middle">stored: prefers aisle seats</text>
+      <path d="M176 18C200 18 200 30 222 30" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ua)"/>
+      <path d="M176 56C200 56 200 44 222 45" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ua)"/>
+      <rect x="228" y="12" width="262" height="50" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+      <text x="359" y="30" font-size="10" text-anchor="middle" style="fill:#fff">an LLM picks one per fact</text>
+      <rect x="238" y="38" width="42" height="17" rx="4" fill="#fff"/><text x="259.0" y="50" font-size="9.4" class="m" text-anchor="middle">ADD</text>
+      <rect x="286" y="38" width="64" height="17" rx="4" fill="#E2B93B"/><text x="318.0" y="50" font-size="9.4" class="m" text-anchor="middle">UPDATE</text>
+      <rect x="356" y="38" width="64" height="17" rx="4" fill="#fff"/><text x="388.0" y="50" font-size="9.4" class="m" text-anchor="middle">DELETE</text>
+      <rect x="426" y="38" width="54" height="17" rx="4" fill="#fff"/><text x="453.0" y="50" font-size="9.4" class="m" text-anchor="middle">NONE</text>
+      <path d="M493 37H524" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#ua)"/>
+      <rect x="530" y="22" width="169" height="30" rx="6" fill="#FDF3DA" stroke="#071429" stroke-width="1.8"/>
+      <text x="614.5" y="41" font-size="10.4" text-anchor="middle">prefers window seats</text>
+    </svg>
+    <div class="bar"><b>The extraction prompt defines &#8220;worth keeping.&#8221;</b> Ban health data and third parties there, at write time, and then test what it keeps, misses, and invents.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>Decide who remembers to remember<span class="tail">real systems mix all three</span></h2>
+    <table>
+      <tr><th style=width:25%>Pattern</th><th style=width:31%>Who decides</th><th>What you get</th></tr>
+      <tr><td><b>Tools</b></td><td>The model, turn by turn</td><td>Every search shows in the trace, and the model may skip it</td></tr>
+      <tr><td><b>Hooks, session managers</b></td><td>The framework, every turn</td><td>Guaranteed, and invisible</td></tr>
+      <tr><td><b>Prompt injection</b></td><td>The harness, before the model runs</td><td>Facts placed in the system prompt</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">11</span>A bad write outlives the session<span class="tail">test memory the way you test retrieval</span></h2>
+    <div class="g4">
+      <div class="box"><h3>Stale</h3><div class="b">Nothing expires &#8220;prefers aisle seats.&#8221; Let corrections overwrite.</div></div>
+      <div class="box"><h3>Poisoned</h3><div class="b">One injected turn can plant a rule for every later session.</div></div>
+      <div class="box gold"><h3>Leaked</h3><div class="b">Bind <code>user_id</code> in code. Never let the model choose it.</div></div>
+      <div class="box"><h3>Kept too long</h3><div class="b">&#8220;Delete what you know about me&#8221; has to reach every copy.</div></div>
+    </div>
+    <div class="bar"><b>Golden question:</b> tell it on Monday, ask it on Friday. Score whether the fact came back and whether the answer used it.</div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 10 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and sources</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 10 deck, which links the A2A 1.0 spec and the memory projects. Card and message contents are examples.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> agent identity, policy, and guardrails. Who is acting, what they may do, and what to check while they do it.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 
 DOCS_DIR: Path = Path("docs")
 SITE_DIR: Path = Path("site")
+POSTERS_DIR: Path = DOCS_DIR / "infographics" / "posters"
 SITE_TITLE: str = "DSAN 6725 · Applied Generative AI"
 COURSE_NAME: str = "Applied Generative AI for Developers"
 TERM: str = "Fall 2026"
@@ -35,6 +36,7 @@ NAV: list[tuple[str, str]] = [
     ("Syllabus", "syllabus.html"),
     ("Schedule", "schedule.html"),
     ("Lectures", "lectures/index.html"),
+    ("Infographics", "infographics/index.html"),
     ("Labs", "labs/index.html"),
     ("Project", "project/index.html"),
     ("Resources", "resources.html"),
@@ -214,6 +216,7 @@ def _build_page(
 
 def _copy_static() -> None:
     shutil.copytree(DOCS_DIR / "assets", SITE_DIR / "assets", dirs_exist_ok=True)
+    shutil.copytree(POSTERS_DIR, SITE_DIR / POSTERS_DIR.relative_to(DOCS_DIR), dirs_exist_ok=True)
     shutil.copytree(DOCS_DIR / "stylesheets", SITE_DIR / "stylesheets", dirs_exist_ok=True)
     pygments_css = HtmlFormatter(style="xcode").get_style_defs(".codehilite")
     (SITE_DIR / "stylesheets" / "pygments.css").write_text(pygments_css, encoding="utf-8")

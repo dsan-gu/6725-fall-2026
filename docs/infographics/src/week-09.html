@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9 infographic: agent deployment and sandboxes</title>
+<style>
+__FONTS__
+__CSS__
+#front{gap:8px}
+.lad4{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;margin-top:2px}
+.lc{text-transform:none}
+.lad4 .rung{display:flex;flex-direction:column;min-height:0!important}
+.lad4 .rung:nth-child(n){min-height:0}
+.lad4 .t{font-family:'JetBrains Mono',monospace;font-size:8.8px;font-weight:700;margin-top:auto}
+.bad,.ok{font-family:'JetBrains Mono',monospace;font-size:8.6px;font-weight:700;text-transform:uppercase;color:var(--brick)}
+.ok{color:var(--blue);margin-right:6px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 9 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">Put the agent in a box.<br>Then <span class="hl">test the walls</span>.</h1>
+      <p class="sub">A container turns an agent into something any platform can run. This side covers the two endpoints it must serve and where to run it. Turn over for what happens when the agent inside misbehaves.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 9 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 9 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>Deployment gives the same loop a new life<span class="tail">your agent used to die when you closed the lid</span></h2>
+    <div class="g5">
+      <div class="box"><h3>Always on</h3><div class="b">Something must start it, restart it, and replace it.</div></div>
+      <div class="box"><h3>Shared</h3><div class="b">Many sessions at once. None may see another.</div></div>
+      <div class="box"><h3>Scaled</h3><div class="b">One copy at 9 am, forty at noon.</div></div>
+      <div class="box"><h3>On HTTP</h3><div class="b">Health, input, and output become endpoints.</div></div>
+      <div class="box gold"><h3>Away</h3><div class="b">A host that has never seen your Python setup.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">02</span>The platform sees two endpoints<span class="tail">the exact contract of Amazon Bedrock AgentCore Runtime</span></h2>
+    <svg viewBox="0 0 700 178" role="img" aria-label="The platform polls GET /ping and sends POST /invocations on port 8080. Inside the container a thin HTTP wrapper calls the unchanged agent.">
+      <defs><marker id="fa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="fr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="fb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <rect x="1" y="18" width="168" height="142" rx="8" fill="#E2B93B" stroke="#071429" stroke-width="2"/>
+      <text x="85" y="40" font-size="12.5" class="h" text-anchor="middle">THE PLATFORM</text>
+      <text x="85" y="58.0" font-size="9.8" text-anchor="middle">AgentCore, Cloud Run,</text><text x="85" y="70.5" font-size="9.8" text-anchor="middle">Lambda, Kubernetes</text>
+      <path d="M16 82H154" stroke="#071429" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <text x="85" y="99.0" font-size="9.8" text-anchor="middle">checks health</text><text x="85" y="113.5" font-size="9.8" text-anchor="middle">routes requests</text><text x="85" y="128.0" font-size="9.8" text-anchor="middle">scales copies up</text><text x="85" y="142.5" font-size="9.8" text-anchor="middle">restarts the dead ones</text>
+      <rect x="276" y="2" width="423" height="174" rx="11" fill="#E6EEFA" stroke="#16305C" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="290" y="18" font-size="8.4" class="m mu">YOUR CONTAINER: ONE IMAGE, ANY PLATFORM</text>
+      <rect x="294" y="30" width="166" height="60" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+      <text x="377" y="50" font-size="12" class="m" text-anchor="middle">GET /ping</text>
+      <text x="377" y="67.0" font-size="9.6" text-anchor="middle">&#8220;Healthy&#8221; means</text><text x="377" y="79.5" font-size="9.6" text-anchor="middle">the process is up</text>
+      <rect x="294" y="98" width="166" height="60" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+      <text x="377" y="118" font-size="12" class="m" text-anchor="middle">POST /invocations</text>
+      <text x="377" y="135.0" font-size="9.6" text-anchor="middle">prompt in,</text><text x="377" y="147.5" font-size="9.6" text-anchor="middle">answer out</text>
+      <path d="M172 60H289" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <text x="224" y="52" font-size="9.2" class="mu" text-anchor="middle">health checks</text>
+      <path d="M172 128H289" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <text x="224" y="120" font-size="9.2" class="mu" text-anchor="middle">user requests</text>
+      <text x="224" y="74" font-size="8.6" class="m mu" text-anchor="middle">port 8080</text>
+      <text x="224" y="142" font-size="8.6" class="m mu" text-anchor="middle">port 8080</text>
+      <path d="M463 128H516" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#fa)"/>
+      <rect x="522" y="30" width="164" height="128" rx="8" fill="#071429" stroke="#071429" stroke-width="2"/>
+      <text x="604" y="51" font-size="12.5" class="h" text-anchor="middle" style="fill:#fff">THE AGENT</text>
+      <text x="604" y="70" font-size="10" text-anchor="middle" style="fill:#fff">model client</text><text x="604" y="85" font-size="10" text-anchor="middle" style="fill:#fff">agent loop</text><text x="604" y="100" font-size="10" text-anchor="middle" style="fill:#fff">tools: get_weather</text>
+      <path d="M540 110H668" stroke="#E2B93B" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <text x="604" y="127" font-size="9.8" text-anchor="middle" style="fill:#E2B93B">same code that</text><text x="604" y="140" font-size="9.8" text-anchor="middle" style="fill:#E2B93B">ran in your terminal</text>
+      <text x="377" y="170" font-size="8.4" class="m mu" text-anchor="middle">main.py</text>
+      <text x="604" y="170" font-size="8.4" class="m mu" text-anchor="middle">agent.py</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">03</span>The wrapper changes; the agent does not<span class="tail">Weeks 5 to 8 code, plus two small files</span></h2>
+    <div class="g2" style="grid-template-columns:1fr 1fr;gap:10px">
+      <div><h3><span class="lc">main.py</span>: the HTTP skin</h3><pre style="font-size:7.5px">__CODE:docs/lectures/slides/week-09-agent-deployment.qmd:163:171__</pre></div>
+      <div><h3>Dockerfile: the box</h3><pre style="font-size:7.1px">__CODE:docs/lectures/slides/week-09-agent-deployment.qmd:181:190__</pre></div>
+    </div>
+    <div class="bar"><b>A fresh Agent per request</b> keeps users apart, and it forgets them too. Binding 0.0.0.0 is correct here because the container is the exposure control.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">04</span>Three questions pick the platform<span class="tail">one image runs on every one, with configuration</span></h2>
+    <svg viewBox="0 0 700 104" role="img" aria-label="A spectrum from managed agent runtimes, through serverless containers and functions, to Kubernetes you run yourself.">
+      <defs><marker id="pa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="pr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="pb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <path d="M6 14H694" fill="none" stroke="#071429" stroke-width="2.2" marker-end="url(#pa)"/>
+      <text x="6" y="8" font-size="8" text-anchor="middle"></text>
+      <rect x="1" y="26" width="227" height="74" rx="8" fill="#E6EEFA" stroke="#16305C" stroke-width="2"/>
+      <text x="114" y="43" font-size="10.6" class="h" text-anchor="middle">MANAGED AGENT RUNTIME</text>
+      <text x="114" y="58" font-size="9.4" text-anchor="middle">AgentCore &#183; Vertex AI Agent Engine</text><text x="114" y="72" font-size="9.4" text-anchor="middle">Microsoft Foundry &#183; LangSmith</text><text x="114" y="86" font-size="9.4" text-anchor="middle">knows what an agent is</text>
+      <rect x="236" y="26" width="228" height="74" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+      <text x="350" y="43" font-size="10.6" class="h" text-anchor="middle">SERVERLESS</text>
+      <text x="350" y="58" font-size="9.4" text-anchor="middle">Cloud Run &#183; Azure Container Apps</text><text x="350" y="72" font-size="9.4" text-anchor="middle">Lambda, 15-minute limit per call</text><text x="350" y="86" font-size="9.4" text-anchor="middle">scales your image for you</text>
+      <rect x="472" y="26" width="227" height="74" rx="8" fill="#FDF3DA" stroke="#071429" stroke-width="2"/>
+      <text x="585.5" y="43" font-size="10.6" class="h" text-anchor="middle">ORCHESTRATION YOU OPERATE</text>
+      <text x="585.5" y="58" font-size="9.4" text-anchor="middle">Amazon ECS / EKS with Fargate</text><text x="585.5" y="72" font-size="9.4" text-anchor="middle">most control, most upkeep</text><text x="585.5" y="86" font-size="9.4" text-anchor="middle">knows what a container is</text>
+      <rect x="252" y="4" width="196" height="19" rx="9.5" fill="#fff" stroke="#071429" stroke-width="1.4"/>
+      <text x="350" y="17" font-size="9.6" text-anchor="middle">more control, more work for you</text>
+    </svg>
+    <div class="g3" style="margin-top:8px">
+      <div class="li"><span class="num">1</span><span><b>How long is a turn?</b> Functions suit seconds; agent runtimes suit hours.</span></div>
+      <div class="li" style="margin-top:0"><span class="num">2</span><span><b>Who runs the fleet?</b> Most teams adopt Kubernetes before they need it.</span></div>
+      <div class="li" style="margin-top:0"><span class="num">3</span><span><b>How separate are sessions?</b> AgentCore gives each one its own microVM.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">05</span>Prove the contract, then break it<span class="tail">from this week&#8217;s lab</span></h2>
+    <div class="g2" style="gap:12px">
+      <pre style="font-size:7.5px">__CODE:docs/lectures/slides/week-09-agent-deployment.qmd:196:203__</pre>
+      <div>
+        <div class="li"><span class="num">1</span><span><b>Call both endpoints</b> against the running container.</span></div>
+        <div class="li"><span class="num">2</span><span><b>Put in a wrong API key</b> and call them again. <code>/ping</code> still says Healthy while <code>/invocations</code> fails.</span></div>
+        <div class="li"><span class="num">3</span><span><b>Remember the gap.</b> A health check shows that the process is up. It says nothing about the answers.</span></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">06</span>Assume the agent will misbehave<span class="tail">then ask how far the damage spreads</span></h2>
+    <svg viewBox="0 0 700 124" role="img" aria-label="Containers share one host kernel. Virtual machines each bring their own kernel above a hypervisor.">
+      <defs><marker id="wa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="wr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="wb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <text x="0" y="11" font-size="10.8" class="h">CONTAINER: AN APARTMENT</text>
+      <rect x="1" y="20" width="98" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.6"/><text x="50.0" y="36.6" font-size="9.8" text-anchor="middle" style="fill:#fff">app A</text>
+      <rect x="106" y="20" width="98" height="26" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.6"/><text x="155.0" y="36.6" font-size="9.8" text-anchor="middle" style="fill:#fff">app B</text>
+      <rect x="212" y="20" width="98" height="26" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/><text x="261.0" y="36.6" font-size="9.8" text-anchor="middle" style="fill:#071429">your agent</text>
+      <rect x="1" y="52" width="309" height="26" rx="5" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/>
+      <text x="155" y="69" font-size="9.8" text-anchor="middle">one shared kernel: one bug reaches everyone</text>
+      <text x="0" y="95" font-size="9.8">Starts in milliseconds. Megabytes in size.</text><text x="0" y="109" font-size="9.8">Hundreds fit on a machine.</text>
+      <path d="M336 4V118" stroke="#4A5A6A" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <text x="362" y="11" font-size="10.8" class="h">VIRTUAL MACHINE: A HOUSE</text>
+      <rect x="362" y="20" width="162" height="18" rx="5" fill="#2456A6" stroke="#071429" stroke-width="1.6"/><text x="443.0" y="32.6" font-size="9.8" text-anchor="middle" style="fill:#fff">app A</text>
+      <rect x="536" y="20" width="162" height="18" rx="5" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/><text x="617.0" y="32.6" font-size="9.8" text-anchor="middle" style="fill:#071429">your agent</text>
+      <rect x="362" y="40" width="162" height="18" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.6"/><text x="443.0" y="52.6" font-size="9.8" text-anchor="middle" style="fill:#071429">its own kernel</text>
+      <rect x="536" y="40" width="162" height="18" rx="5" fill="#E6EEFA" stroke="#071429" stroke-width="1.6"/><text x="617.0" y="52.6" font-size="9.8" text-anchor="middle" style="fill:#071429">its own kernel</text>
+      <rect x="362" y="60" width="336" height="18" rx="5" fill="#071429" stroke="#071429" stroke-width="1"/>
+      <text x="530" y="72.5" font-size="9.6" text-anchor="middle" style="fill:#fff">hypervisor: hardware holds the wall</text>
+      <text x="362" y="95" font-size="9.8">Starts in seconds. Gigabytes in size.</text><text x="362" y="109" font-size="9.8">Tens fit on a machine.</text>
+    </svg>
+    <div class="bar">Injected text becomes system calls. A <b>sandbox</b> is a container or VM plus its settings: credentials, files, user, network.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">07</span>Climb as trust falls<span class="tail">start-up times from the guest lecture</span></h2>
+    <div class="lad4">
+      <div class="rung" style="height:88px;background:#fff"><h3>Default container</h3><div class="b">Every system call lands in the host kernel.</div><div class="t">milliseconds</div></div>
+      <div class="rung" style="height:101px;background:var(--blue-w)"><h3>Hardened container</h3><div class="b">Drop root and capabilities, trim system calls. Always worth it.</div><div class="t">milliseconds</div></div>
+      <div class="rung" style="height:114px;background:var(--gold)"><h3><span class="lc">gVisor</span></h3><div class="b">A userspace kernel answers the agent&#8217;s calls. <b>A good default for untrusted agent code.</b></div><div class="t">about 0.5 s</div></div>
+      <div class="rung" style="height:127px;background:var(--brick-w)"><h3><span class="lc">MicroVM</span></h3><div class="b">A real kernel per box, enforced by hardware: Firecracker or Kata. For hostile or multi-tenant code.</div><div class="t">a few seconds</div></div>
+    </div>
+    <div class="bar">A hardened pod still saw the host&#8217;s <b>242</b> kernel modules; under gVisor, <b>none</b>. The switch is one line: <code>runtimeClassName</code>.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">08</span>Move the wait to before the request<span class="tail">strong walls without the delay</span></h2>
+    <svg viewBox="0 0 700 86" role="img" aria-label="A cold microVM takes 10 to 30 seconds to reach a session. A box from a warm pool takes under 2 seconds.">
+      <defs><marker id="va" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="vr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="vb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+      <text x="0" y="20" font-size="10.8" class="h">Cold start</text>
+      <rect x="110" y="8" width="150" height="17" rx="2" fill="#B5432A" stroke="#071429" stroke-width="1.4"/>
+      <rect x="260" y="8" width="300" height="17" rx="2" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="568" y="20.5" font-size="10.4" class="m">10 to 30 s</text>
+      <text x="0" y="50" font-size="10.8" class="h">Warm pool</text>
+      <rect x="110" y="38" width="30" height="17" rx="2" fill="#2456A6" stroke="#071429" stroke-width="1.4"/>
+      <text x="148" y="50.5" font-size="10.4" class="m">under 2 s</text>
+      <path d="M110 64H560" stroke="#071429" stroke-width="1.5"/>
+      <path d="M110 64V68" stroke="#071429" stroke-width="1.5"/><text x="110" y="79" font-size="8.8" class="m mu" text-anchor="middle">0 s</text>
+      <path d="M260 64V68" stroke="#071429" stroke-width="1.5"/><text x="260" y="79" font-size="8.8" class="m mu" text-anchor="middle">10 s</text>
+      <path d="M410 64V68" stroke="#071429" stroke-width="1.5"/><text x="410" y="79" font-size="8.8" class="m mu" text-anchor="middle">20 s</text>
+      <path d="M560 64V68" stroke="#071429" stroke-width="1.5"/><text x="560" y="79" font-size="8.8" class="m mu" text-anchor="middle">30 s</text>
+      <rect x="236" y="38" width="19" height="17" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+      <rect x="263" y="38" width="19" height="17" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+      <rect x="290" y="38" width="19" height="17" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+      <rect x="317" y="38" width="19" height="17" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+      <rect x="344" y="38" width="19" height="17" rx="4" fill="#E2B93B" stroke="#071429" stroke-width="1.4"/>
+      <text x="380" y="50.5" font-size="9.8">booted, empty, waiting</text>
+    </svg>
+    <p style="margin-top:5px">Boot the boxes before anyone asks, hand one to each session, and refill the pool behind demand. Keep the strong wall and hide its cost.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">09</span>Same agent, same attack, two boxes<span class="tail">guest lab; plain Kubernetes pod against a hardened sandbox</span></h2>
+    <table>
+      <tr><th style=width:36%>The agent tries to</th><th style=width:14%>Plain pod</th><th>Hardened sandbox, and what stopped it</th></tr>
+      <tr><td>Steal secrets with the cluster API token</td><td><span class="bad">breach</span></td><td><span class="ok">contained</span> no token mounted, no permissions</td></tr>
+      <tr><td>Read the node&#8217;s files</td><td><span class="bad">breach</span></td><td><span class="ok">contained</span> no host path mounted</td></tr>
+      <tr><td>Run as root and rewrite its own files</td><td><span class="bad">breach</span></td><td><span class="ok">contained</span> non-root user, read-only disk</td></tr>
+      <tr><td>Reach the API server or metadata service</td><td><span class="bad">open</span></td><td><span class="ok">contained</span> deny-all egress, DNS only</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">10</span>Four settings do the containing<span class="tail">the runtime is only the last one</span></h2>
+    <div class="g4">
+      <div class="box"><h3>Identity</h3><div class="b">No token mounted, and the fewest permissions that work.</div></div>
+      <div class="box"><h3>Workload</h3><div class="b">Non-root, capabilities dropped, system calls trimmed.</div></div>
+      <div class="box"><h3>Network</h3><div class="b">Deny all egress, then open what the task needs.</div></div>
+      <div class="box"><h3>Runtime</h3><div class="b">gVisor or Kata, so a kernel bug stops at the box.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">11</span>Ask any platform five questions<span class="tail">before it runs your agent&#8217;s code</span></h2>
+    <div class="g5">
+      <div class="box"><h3>Runtime</h3><div class="b">Default container, gVisor, or microVM?</div></div>
+      <div class="box"><h3>Identity</h3><div class="b">What credentials does the box hold? Could it hold fewer?</div></div>
+      <div class="box"><h3>Network</h3><div class="b">Deny by default, or the open internet?</div></div>
+      <div class="box"><h3>After</h3><div class="b">Is the box destroyed or used again?</div></div>
+      <div class="box"><h3>Speed</h3><div class="b">How long does a fresh box take without the pool?</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 9 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and sources</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 9 deck and its guest lecture on sandboxing, with links to both labs. Start-up times are typical figures; measure your own.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> A2A 1.0 on the wire, and the five primitives every agent needs. Memory is the new one.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

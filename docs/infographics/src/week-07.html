@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7 infographic: Evals and observability</title>
+<style>
+__FONTS__
+__CSS__
+.yn{display:inline-block;width:22px;text-align:center;border-radius:5px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:8.6px;color:#fff}
+.yn.y{background:var(--blue)}
+.yn.n{background:var(--brick)}
+#front{gap:14px}
+#front .li .x{width:8px}
+#back .li .v{width:10px}
+</style>
+</head>
+<body>
+
+<section class="page" id="front">
+
+  <div class="mast">
+    <div class="grow">
+      <div class="eyebrow">DSAN 6725 &#183; Week 7 &#183; Fall 2026 &#183; Georgetown</div>
+      <h1 style="margin-top:6px">The demo worked.<br>Now <span class="hl">prove</span> it.</h1>
+      <p class="sub">An agent can look right and still fail: swapped numbers, wasted calls, a lucky run. This side covers what to grade and who grades it. Turn over for reliability, failure names, and the traces every eval reads.</p>
+    </div>
+    <div class="qr">
+      <img src="__QR__" alt="QR code to the Week 7 slides on the course site">
+      <div class="fine" style="margin-top:4px;text-align:center">Week 7 slides</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="chip">01</span>Every call correct, and the answer still wrong<span class="tail">a real Week 6 run on our 2B agent</span></h2>
+    <svg viewBox="0 0 700 146" role="img" aria-label="A real agent run. Turn 1 calls slow_ping correctly, turn 2 calls ping correctly, and turn 3 reports the two counts swapped. Tool choice, arguments, and termination pass; grounding fails.">
+<defs><marker id="k1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="14" width="118" height="58" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/>
+<text x="60" y="32" font-size="11" text-anchor="middle" class="h">TURN 1</text>
+<text x="60" y="47" font-size="9.2" text-anchor="middle" class="m">calls slow_ping</text>
+<text x="60" y="60" font-size="9.2" text-anchor="middle" class="m">("patience", 3)</text>
+<path d="M60.0 74V84" fill="none" stroke="#2456A6" stroke-width="1.8"/>
+<text x="60" y="96" font-size="9.6" text-anchor="middle" style="fill:#2456A6">right tool</text>
+<text x="60" y="108" font-size="9.6" text-anchor="middle" style="fill:#2456A6">right arguments</text>
+<path d="M122 43H147" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="152.5" y="14" width="104" height="58" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="204.5" y="32" font-size="11" text-anchor="middle" class="h">RESULT</text>
+<text x="204.5" y="50" font-size="9.2" text-anchor="middle" class="m">took_seconds: 3</text>
+<path d="M259.5 43H284.5" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="290" y="14" width="118" height="58" rx="8" fill="#E6EEFA" stroke="#071429" stroke-width="2"/>
+<text x="349" y="32" font-size="11" text-anchor="middle" class="h">TURN 2</text>
+<text x="349" y="47" font-size="9.2" text-anchor="middle" class="m">calls ping</text>
+<text x="349" y="60" font-size="9.2" text-anchor="middle" class="m">("done")</text>
+<path d="M349.0 74V84" fill="none" stroke="#2456A6" stroke-width="1.8"/>
+<text x="349" y="96" font-size="9.6" text-anchor="middle" style="fill:#2456A6">right tool</text>
+<text x="349" y="108" font-size="9.6" text-anchor="middle" style="fill:#2456A6">right arguments</text>
+<path d="M411.0 43H436.0" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="441.5" y="14" width="104" height="58" rx="8" fill="#fff" stroke="#071429" stroke-width="2"/>
+<text x="493.5" y="32" font-size="11" text-anchor="middle" class="h">RESULT</text>
+<text x="493.5" y="50" font-size="9.2" text-anchor="middle" class="m">ping_count: 7</text>
+<path d="M548.5 43H573.5" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k1)"/>
+<rect x="579" y="14" width="118" height="58" rx="8" fill="#FAE5DE" stroke="#B5432A" stroke-width="2"/>
+<text x="638" y="32" font-size="11" text-anchor="middle" class="h">TURN 3</text>
+<text x="638" y="47" font-size="9.2" text-anchor="middle">says patience 7,</text>
+<text x="638" y="60" font-size="9.2" text-anchor="middle">done 6</text>
+<path d="M638.0 74V84" fill="none" stroke="#B5432A" stroke-width="1.8"/>
+<text x="638" y="96" font-size="9.6" text-anchor="middle" style="fill:#B5432A">counts swapped</text>
+<path d="M0 114H700" fill="none" stroke="#C9C6BC" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="2" y="122" width="168" height="22" rx="11" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<text x="16" y="136.5" font-size="9.6" text-anchor="start">tool choice</text>
+<text x="156" y="136.5" font-size="9.4" text-anchor="end" class="m" style="fill:#2456A6">2/2</text>
+<rect x="178" y="122" width="168" height="22" rx="11" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<text x="192" y="136.5" font-size="9.6" text-anchor="start">arguments</text>
+<text x="332" y="136.5" font-size="9.4" text-anchor="end" class="m" style="fill:#2456A6">2/2</text>
+<rect x="354" y="122" width="168" height="22" rx="11" fill="#fff" stroke="#071429" stroke-width="1.6"/>
+<text x="368" y="136.5" font-size="9.6" text-anchor="start">termination</text>
+<text x="508" y="136.5" font-size="9.4" text-anchor="end" class="m" style="fill:#2456A6">correct</text>
+<rect x="530" y="122" width="168" height="22" rx="11" fill="#FAE5DE" stroke="#B5432A" stroke-width="1.6"/>
+<text x="544" y="136.5" font-size="9.6" text-anchor="start">grounding</text>
+<text x="684" y="136.5" font-size="9.4" text-anchor="end" class="m" style="fill:#B5432A">FAILED</text>
+
+</svg><div class="bar">Another run got the answer right after calling the tool nine times, on <b>40x the tokens</b>. An answer-only score gives that run a perfect 1.0.</div>
+  </div>
+  <div class="card">
+    <h2><span class="chip">02</span>Three evals answer three questions<span class="tail">harder to grade as you climb</span></h2>
+    <div class="ladder">
+<div class="rung"><h3>Is the model any good?</h3><div class="b">Read the leaderboards. Someone else ran those tests, on data that is not yours.</div></div>
+<div class="rung"><h3>Is my pipeline any good?</h3><div class="b">Grade retrieval and generation on your own questions. Start with 50 to 100 real ones, and include some it should refuse.</div></div>
+<div class="rung"><h3>Did it do the right things?</h3><div class="b">Score an agent on its outcome, its steps, and its cost. Spend most of your time here.</div></div></div>
+  </div>
+  <div class="g4 tiles"><div class="box tile"><div class="n">80%+</div><div class="l">agreement between a GPT-4-class judge and human raters, about the rate humans agree with each other.</div></div><div class="box tile"><div class="n">50&#8211;100</div><div class="l">outputs for people to label before you trust a judge with ten thousand.</div></div><div class="box tile"><div class="n">92%</div><div class="l">human score on GAIA, 466 multi-step questions.</div></div><div class="box tile"><div class="n">72%</div><div class="l">human score on OSWorld, 369 desktop tasks. Screens confuse people too.</div></div></div>
+  <div class="card">
+    <h2><span class="chip">03</span>Grade each stage, and look at retrieval first<span class="tail">worked example from the deck</span></h2>
+    <svg viewBox="0 0 700 101" role="img" aria-label="A retrieval pipeline from question to answer. Precision and recall grade the retriever; faithfulness grades the generator.">
+<defs><marker id="k2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="4" width="92" height="30" rx="7" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="47" y="23" font-size="10.4" text-anchor="middle" style="fill:#071429">question</text>
+<rect x="130" y="4" width="104" height="30" rx="7" fill="#071429" stroke="#071429" stroke-width="1.8"/>
+<text x="182" y="23" font-size="10.4" text-anchor="middle" style="fill:#fff">retriever</text>
+<rect x="271" y="4" width="110" height="30" rx="7" fill="#E6EEFA" stroke="#071429" stroke-width="1.8"/>
+<text x="326" y="23" font-size="10.4" text-anchor="middle" style="fill:#071429">top 3 chunks</text>
+<rect x="418" y="4" width="104" height="30" rx="7" fill="#071429" stroke="#071429" stroke-width="1.8"/>
+<text x="470" y="23" font-size="10.4" text-anchor="middle" style="fill:#fff">generator</text>
+<rect x="559" y="4" width="140" height="30" rx="7" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/>
+<text x="629" y="23" font-size="10.4" text-anchor="middle" style="fill:#071429">answer, 4 claims</text>
+<path d="M96 19H126" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k2)"/>
+<path d="M237 19H267" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k2)"/>
+<path d="M384 19H414" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k2)"/>
+<path d="M525 19H555" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k2)"/>
+<path d="M130 42V48H381V42" fill="none" stroke="#2456A6" stroke-width="1.6"/>
+<path d="M418 42V48H699V42" fill="none" stroke="#2456A6" stroke-width="1.6"/>
+<rect x="20" y="55" width="182" height="44" rx="8" fill="#fff" stroke="#16305C" stroke-width="1.6"/>
+<text x="29" y="70" font-size="9.6" text-anchor="start">context precision</text>
+<text x="193" y="70" font-size="10" text-anchor="end" class="m" style="fill:#2456A6">2/3 = 0.67</text>
+<text x="29" y="88" font-size="9.2" text-anchor="start" class="mu">2 of 3 chunks belong</text>
+<rect x="212" y="55" width="182" height="44" rx="8" fill="#fff" stroke="#16305C" stroke-width="1.6"/>
+<text x="221" y="70" font-size="9.6" text-anchor="start">context recall</text>
+<text x="385" y="70" font-size="10" text-anchor="end" class="m" style="fill:#2456A6">2/2 = 1.00</text>
+<text x="221" y="88" font-size="9.2" text-anchor="start" class="mu">both needed facts found</text>
+<rect x="418" y="55" width="281" height="44" rx="8" fill="#fff" stroke="#16305C" stroke-width="1.6"/>
+<text x="427" y="70" font-size="9.6" text-anchor="start">faithfulness</text>
+<text x="690" y="70" font-size="10" text-anchor="end" class="m" style="fill:#2456A6">3/4 = 0.75</text>
+<text x="427" y="88" font-size="9.2" text-anchor="start" class="mu">the context backs 3 of 4 claims</text>
+
+</svg><div style="margin-top:7px"><svg viewBox="0 0 700 33" role="img" aria-label="Three queries with five retrieved chunks each. The right chunk ranks first, third, and not at all, giving a hit rate of 0.67 and a mean reciprocal rank of 0.44.">
+<defs><marker id="k3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="0" y="15" font-size="9.4" text-anchor="start">Did the right</text>
+<text x="0" y="27" font-size="9.4" text-anchor="start">chunk show up?</text>
+<text x="86" y="21" font-size="9.6" text-anchor="start" class="m">Q1</text>
+<rect x="106" y="10" width="12" height="15" rx="2.5" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<rect x="120" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="134" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="148" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="162" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="180" y="21" font-size="8.4" text-anchor="start" class="m" style="fill:#2456A6">1/1 = 1.00</text>
+<text x="238" y="21" font-size="9.6" text-anchor="start" class="m">Q2</text>
+<rect x="258" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="272" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="286" y="10" width="12" height="15" rx="2.5" fill="#E2B93B" stroke="#071429" stroke-width="1.2"/>
+<rect x="300" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="314" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="332" y="21" font-size="8.4" text-anchor="start" class="m" style="fill:#2456A6">1/3 = 0.33</text>
+<text x="390" y="21" font-size="9.6" text-anchor="start" class="m">Q3</text>
+<rect x="410" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="424" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="438" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="452" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<rect x="466" y="10" width="12" height="15" rx="2.5" fill="#fff" stroke="#071429" stroke-width="1.2"/>
+<text x="484" y="21" font-size="8.4" text-anchor="start" class="m" style="fill:#2456A6">0</text>
+<text x="700" y="15" font-size="9.2" text-anchor="end" class="m">hit rate at 5 = 2/3 = 0.67</text>
+<text x="700" y="28" font-size="9.2" text-anchor="end" class="m">MRR, average of the three = 0.44</text>
+
+</svg></div><div class="b" style="margin-top:6px">Most retrieval-augmented generation (RAG) failures start in retrieval. High recall with some noise is healthy. High precision with low recall means clean chunks that cannot answer the question.</div>
+  </div>
+  <div class="card">
+    <h2><span class="chip">04</span>A judge needs a rubric and a human check<span class="tail">pin the judge model version</span></h2>
+    <div class="g2" style="grid-template-columns:1.18fr 1fr;gap:12px"><pre>__CODE:docs/lectures/slides/week-07-evals-and-observability.qmd:138:145__</pre><div><div class="li"><span class="x">!</span><span><b>Position:</b> it favors the first answer. Swap and average.</span></div><div class="li"><span class="x">!</span><span><b>Length:</b> it rewards longer answers. Score with a rubric.</span></div><div class="li"><span class="x">!</span><span><b>Family:</b> it likes its own style. Use another judge.</span></div><div class="b" style="margin-top:5px">If two people cannot agree on a label, no judge can match it. Fix the rubric first.</div></div></div>
+  </div>
+
+</section>
+
+<section class="page" id="back">
+
+  <div class="card">
+    <h2><span class="chip">05</span>90% per run is 43% over eight runs<span class="tail">report pass^k for anything people rerun</span></h2>
+    <svg viewBox="0 0 700 156" role="img" aria-label="Chance that k runs in a row all succeed, for per-run success of 99, 95 and 90 percent. At 90 percent, eight runs in a row succeed 43 percent of the time.">
+<defs><marker id="k4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<path d="M34 128H364" fill="none" stroke="#C9C6BC" stroke-width="1"/>
+<text x="28" y="131" font-size="8.2" text-anchor="end" class="m mu">0%</text>
+<path d="M34 98.5H364" fill="none" stroke="#C9C6BC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="28" y="101.5" font-size="8.2" text-anchor="end" class="m mu">25%</text>
+<path d="M34 69H364" fill="none" stroke="#C9C6BC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="28" y="72" font-size="8.2" text-anchor="end" class="m mu">50%</text>
+<path d="M34 39.5H364" fill="none" stroke="#C9C6BC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="28" y="42.5" font-size="8.2" text-anchor="end" class="m mu">75%</text>
+<path d="M34 10H364" fill="none" stroke="#C9C6BC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="28" y="13" font-size="8.2" text-anchor="end" class="m mu">100%</text>
+<text x="34" y="141" font-size="8.2" text-anchor="middle" class="m mu">1</text>
+<text x="70.6667" y="141" font-size="8.2" text-anchor="middle" class="m mu">2</text>
+<text x="107.333" y="141" font-size="8.2" text-anchor="middle" class="m mu">3</text>
+<text x="144" y="141" font-size="8.2" text-anchor="middle" class="m mu">4</text>
+<text x="180.667" y="141" font-size="8.2" text-anchor="middle" class="m mu">5</text>
+<text x="217.333" y="141" font-size="8.2" text-anchor="middle" class="m mu">6</text>
+<text x="254" y="141" font-size="8.2" text-anchor="middle" class="m mu">7</text>
+<text x="290.667" y="141" font-size="8.2" text-anchor="middle" class="m mu">8</text>
+<text x="327.333" y="141" font-size="8.2" text-anchor="middle" class="m mu">9</text>
+<text x="364" y="141" font-size="8.2" text-anchor="middle" class="m mu">10</text>
+<text x="199" y="154" font-size="9.2" text-anchor="middle" class="mu">runs in a row that must all succeed (k)</text>
+<polyline points="34.0,11.2 70.7,12.3 107.3,13.5 144.0,14.6 180.7,15.8 217.3,16.9 254.0,18.0 290.7,19.1 327.3,20.2 364.0,21.3" fill="none" stroke="#2456A6" stroke-width="2.4"/><text x="371" y="24.2829" font-size="9.2" text-anchor="start" style="fill:#2456A6">99% per run</text>
+<polyline points="34.0,15.9 70.7,21.5 107.3,26.8 144.0,31.9 180.7,36.7 217.3,41.3 254.0,45.6 290.7,49.7 327.3,53.6 364.0,57.3" fill="none" stroke="#071429" stroke-width="2.4"/><text x="371" y="60.349" font-size="9.2" text-anchor="start" style="fill:#071429">95% per run</text>
+<polyline points="34.0,21.8 70.7,32.4 107.3,42.0 144.0,50.6 180.7,58.3 217.3,65.3 254.0,71.6 290.7,77.2 327.3,82.3 364.0,86.9" fill="none" stroke="#B5432A" stroke-width="2.4"/><text x="371" y="89.8559" font-size="9.2" text-anchor="start" style="fill:#B5432A">90% per run</text>
+<circle cx="290.7" cy="77.2" r="4.5" fill="#E2B93B" stroke="#071429" stroke-width="1.6"/><text x="282.667" y="93.2049" font-size="9.2" text-anchor="end" class="m">0.9^8 = 0.43</text>
+<path d="M452 4V150" fill="none" stroke="#4A5A6A" stroke-width="1.3" stroke-dasharray="3 3"/>
+<text x="466" y="12" font-size="8" text-anchor="start" class="m mu">MEASURED: GPT-4o, TAU-BENCH RETAIL</text>
+<text x="466" y="37" font-size="9.4" text-anchor="start">one run</text>
+<rect x="518" y="24" width="128.1" height="18" rx="4" fill="#2456A6" stroke="#071429" stroke-width="1.5"/>
+<text x="652" y="37" font-size="9.6" text-anchor="start" class="m">61%</text>
+<text x="466" y="65" font-size="9.4" text-anchor="start">8 in a row</text>
+<rect x="518" y="52" width="52.5" height="18" rx="4" fill="#B5432A" stroke="#071429" stroke-width="1.5"/>
+<text x="576.5" y="65" font-size="9.6" text-anchor="start" class="m">25%</text>
+<text x="466" y="93" font-size="9.4" text-anchor="start">A leaderboard reports the first number.</text>
+<text x="466" y="106" font-size="9.4" text-anchor="start">Anyone who reruns the task lives with</text>
+<text x="466" y="119" font-size="9.4" text-anchor="start">the second. Better models raise the first.</text>
+<text x="466" y="132" font-size="9.4" text-anchor="start">The second also needs tighter tools, argument</text>
+<text x="466" y="145" font-size="9.4" text-anchor="start">checks, and careful retries.</text>
+
+</svg>
+  </div>
+  <div class="card">
+    <h2><span class="chip">06</span>Name the failure, then count it<span class="tail">all five seen in our own labs</span></h2>
+    <table><tr><th style="width:15%">Failure</th><th style="width:36%">We saw</th><th style="width:14%">Failure</th><th style="width:35%">We saw</th></tr>
+<tr><td><b>Wrong tool</b></td><td>Called <code>ping</code> when asked to reverse text</td><td><b>Loop</b></td><td>Same failing call until the iteration cap</td></tr>
+<tr><td><b>Bad arguments</b></td><td><code>seconds: 99</code>, outside the tool&#8217;s bounds</td><td><b>Ungrounded</b></td><td>Reported the ping counts swapped</td></tr>
+<tr><td><b>Stopped early</b></td><td>Answered after the first of two pings</td><td><b>Report it as</b></td><td>&#8220;Half our failures are ungrounded&#8221;</td></tr></table>
+  </div>
+  <div class="card">
+    <h2><span class="chip">07</span>One trace earns three defensible scores<span class="tail">say which match mode you used</span></h2>
+    <div class="g2" style="grid-template-columns:1.25fr 1fr;gap:14px"><div><table><tr><th style="width:46%">Wanted: slow_ping, ping</th><th style="width:17%">Exact</th><th style="width:18%">In order</th><th style="width:19%">Any order</th></tr>
+<tr><td><code>slow_ping, ping</code></td><td><span class="yn y">1</span></td><td><span class="yn y">1</span></td><td><span class="yn y">1</span></td></tr>
+<tr><td><code>ping, slow_ping</code></td><td><span class="yn n">0</span></td><td><span class="yn n">0</span></td><td><span class="yn y">1</span></td></tr>
+<tr><td><code>slow_ping, ping, ping</code></td><td><span class="yn n">0</span></td><td><span class="yn y">1</span></td><td><span class="yn y">1</span></td></tr></table></div><div><div class="li"><span class="v">1</span><span><b>Exact</b> for a payment flow.</span></div><div class="li"><span class="v">2</span><span><b>In order</b> forgives extra calls.</span></div><div class="li"><span class="v">3</span><span><b>Any order</b> for a research agent.</span></div><div class="b" style="margin-top:6px">Set budgets for steps, tokens, and seconds too. A run that breaks one fails, even with the right answer.</div></div></div><div class="bar"><b>Unit-test the tools first.</b> They are ordinary code. Save the eval budget for the model&#8217;s choices: which tool, which arguments, when to stop.</div>
+  </div>
+  <div class="card">
+    <h2><span class="chip">08</span>A trace is a tree of timed spans<span class="tail">Week 6 agent, question 3, recorded in Phoenix</span></h2>
+    <svg viewBox="0 0 700 130" role="img" aria-label="One agent run drawn as nested timed spans: invoke_agent lasts 5.7 seconds, holding a 1.3 second chat span and a 3 second tool span with an MCP call inside it.">
+<defs><marker id="k5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b5" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<text x="2" y="13" font-size="9" text-anchor="start" class="m">invoke_agent</text>
+<rect x="176" y="2" width="494" height="14" rx="3" fill="#071429" stroke="#071429" stroke-width="1.3"/>
+<text x="423" y="12.4" font-size="8.8" text-anchor="middle" style="fill:#fff">5.7 s</text>
+<text x="16" y="31.5" font-size="9" text-anchor="start" class="m">cycle 1</text>
+<rect x="176" y="20.5" width="372.667" height="14" rx="3" fill="#4A5A6A" stroke="#071429" stroke-width="1.3"/>
+<path d="M5 16.5V27.5H13" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<text x="30" y="50" font-size="9" text-anchor="start" class="m">chat</text>
+<rect x="176" y="39" width="112.667" height="14" rx="3" fill="#2456A6" stroke="#071429" stroke-width="1.3"/>
+<text x="294.667" y="49.4" font-size="8.8" text-anchor="start">1.3 s, 730 tokens</text>
+<path d="M19 35.0V46.0H27" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<text x="30" y="68.5" font-size="9" text-anchor="start" class="m">execute_tool slow_ping</text>
+<rect x="288.667" y="57.5" width="260" height="14" rx="3" fill="#E2B93B" stroke="#071429" stroke-width="1.3"/>
+<text x="418.667" y="67.9" font-size="8.8" text-anchor="middle" style="fill:#071429">3 s</text>
+<path d="M19 53.5V64.5H27" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<text x="44" y="87" font-size="9" text-anchor="start" class="m">MCP tools/call</text>
+<rect x="291.267" y="76" width="254.8" height="14" rx="3" fill="#FDF3DA" stroke="#071429" stroke-width="1.3"/>
+<text x="418.667" y="86.4" font-size="8.8" text-anchor="middle" style="fill:#071429">last week&#8217;s wire call</text>
+<path d="M33 72.0V83.0H41" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<text x="16" y="105.5" font-size="9" text-anchor="start" class="m">cycle 2</text>
+<rect x="548.667" y="94.5" width="121.333" height="14" rx="3" fill="#4A5A6A" stroke="#071429" stroke-width="1.3"/>
+<path d="M5 90.5V101.5H13" fill="none" stroke="#4A5A6A" stroke-width="1"/>
+<path d="M176 114H670" fill="none" stroke="#071429" stroke-width="1.4"/>
+<path d="M176.0 114V118" fill="none" stroke="#071429" stroke-width="1.2"/>
+<text x="176" y="127" font-size="8.2" text-anchor="middle" class="m mu">0 s</text>
+<path d="M262.7 114V118" fill="none" stroke="#071429" stroke-width="1.2"/>
+<text x="262.667" y="127" font-size="8.2" text-anchor="middle" class="m mu">1 s</text>
+<path d="M349.3 114V118" fill="none" stroke="#071429" stroke-width="1.2"/>
+<text x="349.333" y="127" font-size="8.2" text-anchor="middle" class="m mu">2 s</text>
+<path d="M436.0 114V118" fill="none" stroke="#071429" stroke-width="1.2"/>
+<text x="436" y="127" font-size="8.2" text-anchor="middle" class="m mu">3 s</text>
+<path d="M522.7 114V118" fill="none" stroke="#071429" stroke-width="1.2"/>
+<text x="522.667" y="127" font-size="8.2" text-anchor="middle" class="m mu">4 s</text>
+<path d="M609.3 114V118" fill="none" stroke="#071429" stroke-width="1.2"/>
+<text x="609.333" y="127" font-size="8.2" text-anchor="middle" class="m mu">5 s</text>
+
+</svg><div class="bar">OpenTelemetry names the spans and fields (<b class="mono">gen_ai.*</b>), so any backend can read them. Recording the messages is <b>opt-in</b>: judges need the text, and the text can hold personal data and secrets.</div>
+  </div>
+  <div class="card">
+    <h2><span class="chip">09</span>Yesterday&#8217;s failure is tomorrow&#8217;s test<span class="tail">no recorded content, no evals</span></h2>
+    <svg viewBox="0 0 700 78" role="img" aria-label="A cycle: production records runs, judges grade a sample, flagged runs join the replay suite, and the suite gates the next deploy.">
+<defs><marker id="k6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#071429"/></marker><marker id="r6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B5432A"/></marker><marker id="b6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2456A6"/></marker></defs>
+<rect x="1" y="2" width="124" height="42" rx="9" fill="#E6EEFA" stroke="#071429" stroke-width="1.8"/>
+<text x="63" y="20" font-size="10.8" text-anchor="middle" class="h">PRODUCTION</text>
+<text x="63" y="34" font-size="9.2" text-anchor="middle">records every run</text>
+<path d="M127.0 23H141.0" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k6)"/>
+<rect x="144.5" y="2" width="124" height="42" rx="9" fill="#FDF3DA" stroke="#071429" stroke-width="1.8"/>
+<text x="206.5" y="20" font-size="10.8" text-anchor="middle" class="h">JUDGES</text>
+<text x="206.5" y="34" font-size="9.2" text-anchor="middle">grade a live sample</text>
+<path d="M270.5 23H284.5" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k6)"/>
+<rect x="288" y="2" width="124" height="42" rx="9" fill="#FAE5DE" stroke="#071429" stroke-width="1.8"/>
+<text x="350" y="20" font-size="10.8" text-anchor="middle" class="h">FLAGGED RUNS</text>
+<text x="350" y="34" font-size="9.2" text-anchor="middle">by a user or a judge</text>
+<path d="M414.0 23H428.0" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k6)"/>
+<rect x="431.5" y="2" width="124" height="42" rx="9" fill="#fff" stroke="#071429" stroke-width="1.8"/>
+<text x="493.5" y="20" font-size="10.8" text-anchor="middle" class="h">REPLAY SUITE</text>
+<text x="493.5" y="34" font-size="9.2" text-anchor="middle">only ever grows</text>
+<path d="M557.5 23H571.5" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k6)"/>
+<rect x="575" y="2" width="124" height="42" rx="9" fill="#E2B93B" stroke="#071429" stroke-width="1.8"/>
+<text x="637" y="20" font-size="10.8" text-anchor="middle" class="h">DEPLOY GATE</text>
+<text x="637" y="34" font-size="9.2" text-anchor="middle">a regression blocks it</text>
+<path d="M637 46V60Q637 66 631 66H69Q63 66 63 60V48" fill="none" stroke="#071429" stroke-width="2" marker-end="url(#k6)"/>
+<rect x="232" y="56" width="236" height="20" rx="10" fill="#FDF3DA" stroke="#071429" stroke-width="1.4"/>
+<text x="350" y="69.5" font-size="9.4" text-anchor="middle">ship it, and today&#8217;s failure becomes a test</text>
+
+</svg>
+  </div>
+  <div class="card">
+    <h2><span class="chip">10</span>Lab: put your Week 6 agent on record<span class="tail">three lines of setup, then Phoenix on localhost</span></h2>
+    <div class="g4"><div class="box "><h3>1. Instrument</h3><div class="b">Send its telemetry to Phoenix.</div></div><div class="box "><h3>2. Read</h3><div class="b">Find your session, traces, and spans.</div></div><div class="box gold"><h3>3. Measure</h3><div class="b">Tokens, passes, seconds per question.</div></div><div class="box blue"><h3>4. Judge</h3><div class="b">Write a rubric and tally the failures.</div></div></div>
+  </div>
+
+  <div class="foot">
+    <div class="qr"><img src="__QR__" alt="QR code to the Week 7 slides on the course site"></div>
+    <div class="grow">
+      <div class="eyebrow">Slides, links, and papers</div>
+      <p class="fine" style="margin-top:3px">dsan6725.aa1603.georgetown.domains &#183; Drawn from the Week 7 deck, which links the papers and tools. The curves in panel 05 are computed and assume every run has the same odds. Cycle lengths in panel 08 are inferred from the spans the deck reports.</p>
+      <p class="fine" style="margin-top:3px"><b>Next week:</b> agent evals in practice. One real agent, one real failure, and the pipeline that turned it into a fix.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Shrink the A4 sheet to fit phones and the course-site embed.
+  function fit() { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 794); }
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>
