@@ -1085,7 +1085,7 @@ Amit Arora
 <section id="where-week-12-left-us" class="slide level2 smaller">
 <h2>Where Week 12 Left Us</h2>
 <ul>
-<li>Week 12 showed that routing routine traffic from a frontier API to a small open-weight model cuts cost-per-task by an order of magnitude</li>
+<li>Week 12 showed that routing routine traffic from a frontier API to a small model cuts spend far more than prompt tweaking does</li>
 <li>Out of the box, a 4B or 8B model often misses strict schemas, domain shorthand, or subtle tool-calling rules</li>
 <li><strong>Fine-tuning</strong> closes that gap: you take open weights someone else spent millions pre-training and update a thin slice of parameters on examples from your own task</li>
 <li>Result: frontier-grade quality on one narrow job, running at small-model speed and small-model cost inside your own virtual private cloud (VPC)</li>
@@ -1249,7 +1249,7 @@ Amit Arora
 <tr class="odd">
 <td><code>r</code> (rank)</td>
 <td><code>8</code>, <code>16</code>, <code>32</code>, <code>64</code></td>
-<td>Width of the bottleneck (<code>A</code> is <code>d x r</code>, <code>B</code> is <code>r x k</code>). Higher <code>r</code> adds capacity and memory; <code>16</code> handles most narrow tasks</td>
+<td>Width of the bottleneck (for a <code>d x k</code> layer, <code>A</code> is <code>r x k</code> and <code>B</code> is <code>d x r</code>). Higher <code>r</code> adds capacity and memory; <code>16</code> handles most narrow tasks</td>
 </tr>
 <tr class="even">
 <td><code>lora_alpha</code></td>
@@ -1293,7 +1293,7 @@ Amit Arora
 <div class="column" style="width:48%;">
 <h3 id="path-a-merge-and-serve">Path A: Merge and Serve</h3>
 <ul>
-<li>Compute <span class="math inline">\(W = W_0 + BA\)</span> offline and save a standard checkpoint</li>
+<li>Compute <span class="math inline">\(W = W_0 + \frac{\alpha}{r} BA\)</span> offline and save a standard checkpoint</li>
 <li>Serve on vLLM, SGLang, or Ollama (after GGUF conversion)</li>
 <li><strong>Zero latency overhead</strong> – matrix shapes match the original base model</li>
 <li>Best when one application owns the whole endpoint</li>

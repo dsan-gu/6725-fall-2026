@@ -73,8 +73,8 @@ That was the state of the art -- instructions were the only tool anyone had. Tod
 | Shape | Examples | Retrieved by |
 |-------|----------|--------------|
 | **Unstructured** | Documents, PDFs, wikis, tickets, email | Semantic search over embeddings (today) |
-| **Structured** | Tables, spreadsheets, databases | Text-to-SQL (Week 8) |
-| **Graph** | Entities and relationships | Graph traversal (Week 8) |
+| **Structured** | Tables, spreadsheets, databases | Text-to-SQL (Week 4) |
+| **Graph** | Entities and relationships | Graph traversal (Week 4) |
 
 Today is mostly the first row -- it is where RAG started and where most production systems live. But keep all three in mind: the best systems pick the right shape per question.
 
@@ -270,15 +270,15 @@ their new AI product line launched in Q2."
 
 ### Results
 
-- **49% reduction** in failed retrievals with contextual embeddings alone
-- **67% reduction** when combined with reranking
+- **35% reduction** in failed retrievals with contextual embeddings alone
+- **49% reduction** with contextual BM25 added, **67%** with reranking on top
 - Uses **prompt caching** to keep costs manageable (pennies per document)
 
 ### Key Insight
 
 For knowledge bases under **200K tokens**, you may not need RAG at all -- just put the entire context in the prompt window.
 
-Every token you put in context costs money, on every request. So be smart about *what* goes in and *how* you extract it from the source. For a huge document, a model running in an agent harness can say "I need these three facts" and call tools that grep and extract just the relevant pieces -- pennies instead of dollars. That pattern is agentic RAG, coming later today.
+Every token you put in context costs money, on every request. So be smart about *what* goes in and *how* you extract it from the source. For a huge document, a model running in an agent harness can say "I need these three facts" and call tools that grep and extract just the relevant pieces -- pennies instead of dollars. That pattern is agentic RAG, coming in Week 4.
 
 Source: [Anthropic Blog - Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)
 

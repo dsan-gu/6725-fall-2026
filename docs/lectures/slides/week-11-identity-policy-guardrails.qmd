@@ -677,7 +677,7 @@ Honest ordering, because the industry oversells detection:
 - The design stance: assume injection **succeeds**, and make success
   worthless. That is why parts 1 and 2 came first
 
-## Code: a Rail Is Thirty Lines {.smaller}
+## Code: a Rail Is Twenty Lines {.smaller}
 
 Strands exposes the loop's lifecycle as hooks; a tool rail is a
 `HookProvider` that can cancel a call:
@@ -723,8 +723,8 @@ Name level, current as of November 2026:
 | [Azure AI Content Safety](https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety) | managed moderation and injection-detection APIs |
 
 - Notice what every row is: **input and output** rails. Tool rails --
-  the agent-specific part -- are still yours to build, which is exactly
-  what the lab does
+  the agent-specific part -- come from a gateway policy (Policy in
+  AgentCore) or from hooks you write, which is what the lab does
 - Buying a rail does not outsource the threshold decision; that stays a
   product call
 

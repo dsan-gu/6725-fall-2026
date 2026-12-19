@@ -59,7 +59,7 @@ moved:
 
 ![](img/mcp-hockey-stick.svg){height=290 fig-align="center"}
 
-By March 2026: **97 million monthly SDK downloads** (970x in 18 months), 86K
+By March 2026: **97 million monthly SDK downloads** (970x in 16 months), 86K
 stars on the servers repo, and roughly 16,000 `mcp-server` repositories on
 GitHub. The protocol is now stewarded by the Linux Foundation's Agentic AI
 Foundation -- nobody's product, everybody's standard.
@@ -400,7 +400,7 @@ The checklist before any server faces traffic:
 ### Authentication
 
 - **API Keys**: Simple but less secure
-- **OAuth 2.0**: The spec's standard for remote servers (authorization code flow with PKCE)
+- **OAuth 2.1**: The spec's standard for remote servers (authorization code flow with PKCE)
 - **mTLS**: For service-to-service auth
 
 ### Authorization

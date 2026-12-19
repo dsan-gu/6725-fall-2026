@@ -1111,9 +1111,9 @@ Amit Arora
 <h2>Origins of Modern Embeddings</h2>
 <ul>
 <li>Word2Vec paper: <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a>, <a href="https://www.youtube.com/watch?v=wgfSDrqYMJ4">Explainer video for word embeddings</a></li>
-<li>Breakthrough in sequence-to-sequence learning</li>
-<li>Replaced previous RNN and LSTM architectures</li>
-<li>Enabled dense, contextual word representations</li>
+<li>A shallow network learns a word’s vector by predicting its neighbors</li>
+<li>Cheap enough to train on billions of words</li>
+<li>Gives each word one dense vector, whatever the sentence around it</li>
 <li>Captured semantic relationships between words</li>
 </ul>
 </section>
@@ -1325,7 +1325,7 @@ Amit Arora
 <li><strong>The inference bill</strong>: thinking tokens are output tokens
 <ul>
 <li>More latency before the answer and a larger bill per request</li>
-<li>Effort controls (low/medium/high) trade quality against cost – we price this out in Week 9 (Tokenomics)</li>
+<li>Effort controls (low/medium/high) trade quality against cost – we price this out in Week 12 (Tokenomics)</li>
 </ul></li>
 </ul>
 </section></section>
@@ -1339,7 +1339,7 @@ Amit Arora
 <ul>
 <li>This course covers <strong>inference</strong>. Model training is out of scope</li>
 <li>Training a frontier model is the domain of a handful of labs, and maybe a few very large enterprises – thousand-GPU clusters and nine-figure runs</li>
-<li>Enterprises do <strong>fine-tune</strong> models (Week 12), but fine-tuning adapts a model that someone else already trained</li>
+<li>Enterprises do <strong>fine-tune</strong> models (Week 13), but fine-tuning adapts a model that someone else already trained</li>
 <li>The spending tells the story: a model trains <strong>once</strong>, then serves <strong>forever</strong>
 <ul>
 <li>Training cost plateaus per model; inference spend keeps compounding – every user, every agent loop, every reasoning token adds to it</li>
@@ -1722,12 +1722,12 @@ Amit Arora
 <span id="cb6-10"><a href aria-label="10"></a>        teacher_logits <span class="op">/</span> temperature, </span>
 <span id="cb6-11"><a href aria-label="11"></a>        dim<span class="op">=-</span><span class="dv">1</span></span>
 <span id="cb6-12"><a href aria-label="12"></a>    )</span>
-<span id="cb6-13"><a href aria-label="13"></a>    soft_student <span class="op">=</span> F.softmax(</span>
+<span id="cb6-13"><a href aria-label="13"></a>    log_student <span class="op">=</span> F.log_softmax(</span>
 <span id="cb6-14"><a href aria-label="14"></a>        student_logits <span class="op">/</span> temperature, </span>
 <span id="cb6-15"><a href aria-label="15"></a>        dim<span class="op">=-</span><span class="dv">1</span></span>
 <span id="cb6-16"><a href aria-label="16"></a>    )</span>
 <span id="cb6-17"><a href aria-label="17"></a>    <span class="cf">return</span> F.kl_div(</span>
-<span id="cb6-18"><a href aria-label="18"></a>        F.log_softmax(soft_student, dim<span class="op">=-</span><span class="dv">1</span>),</span>
+<span id="cb6-18"><a href aria-label="18"></a>        log_student,</span>
 <span id="cb6-19"><a href aria-label="19"></a>        soft_teacher,</span>
 <span id="cb6-20"><a href aria-label="20"></a>        reduction<span class="op">=</span><span class="st">&#39;batchmean&#39;</span></span>
 <span id="cb6-21"><a href aria-label="21"></a>    ) <span class="op">*</span> (temperature <span class="op">**</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1842,7 +1842,7 @@ Amit Arora
 <li>Prefix caching keeps the KV cache of a shared prefix alive and skips its prefill for the next request that starts the same way – only the unshared tail pays</li>
 <li>TTFT drops sharply for agents, RAG templates, and multi-turn chat</li>
 <li>Implementations: vLLM automatic prefix caching; SGLang RadixAttention (a radix tree over prefixes); <a href="https://github.com/LMCache/LMCache">LMCache</a> extends reuse across serving instances and to CPU/disk tiers</li>
-<li>Hosted APIs sell the same idea as <strong>prompt caching</strong>: Anthropic and OpenAI price cached input tokens at a fraction of fresh ones (more in Week 9)</li>
+<li>Hosted APIs sell the same idea as <strong>prompt caching</strong>: Anthropic and OpenAI price cached input tokens at a fraction of fresh ones (more in Week 12)</li>
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure>

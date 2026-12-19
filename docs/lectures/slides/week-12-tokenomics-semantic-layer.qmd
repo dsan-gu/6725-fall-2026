@@ -139,7 +139,7 @@ task_cost = sum over requests per task   <- the number that matters
 - Cost-per-token comparisons across models mislead:
   - A cheaper model that needs 3 attempts and a human review costs more
   - A pricier model that one-shots the task may be the bargain
-- Define the task, measure **end-to-end**: tokens x calls x success rate
+- Define the task, measure **end-to-end**: total cost of every call, divided by success rate
 
 ```text
 effective_cost = task_cost / success_rate
@@ -311,8 +311,8 @@ Defend your choice on capability, privacy, cost, and license grounds.
     against
 - Tail latency worsens under load (queueing, batching effects); measure
   at realistic **concurrency**, not with one sequential client
-- Agent pipelines compound tails: 5 sequential calls at p90 each is
-  close to a coin flip of at least one slow step
+- Agent pipelines compound tails: over 5 sequential calls, the chance
+  that at least one is slower than its p90 is 41%
 
 ## Benchmarking Methodology {.smaller}
 

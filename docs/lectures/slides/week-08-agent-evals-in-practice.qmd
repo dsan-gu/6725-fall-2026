@@ -21,7 +21,7 @@ format:
 - The artifacts up close: trace files, a labeled set with a held-out split,
   a measurement harness, a calibrated classifier, a regression suite
 - What the whole thing cost, and why you can afford it
-- Guest lecture: agent sandboxes
+- Where this leads: agent sandboxes
 - Where the week 7 assignment picks this up
 
 ## Where Week 7 Left Us {.smaller}
@@ -200,6 +200,8 @@ Real rows:
 
 - Follow-ups carry their history; 18 rows ask about connected servers; 9
   ask about images. Small, real, labeled, and the hard tiers are in
+- The results ahead use the first 153 rows (107 fit, 46 held out); the 9
+  image rows came later
 
 ## Golden-Set Discipline: the Split {.smaller}
 
@@ -392,19 +394,17 @@ The whole pipeline, itemized:
   against a free local model
 - **38 regression questions** with code-checkable assertions
 - **Zero LLM-judge spend**: labels made every metric deterministic
-- **Zero infrastructure**: traces are files; the eval store is a JSONL per
-  day
+- **Zero infrastructure**: traces are files; the eval store is one dated
+  results file per run
 
 Evals are not a big-company luxury. The deciding factors were a failure
 worth naming, labels worth writing, and the discipline to tune on one set
 and report on another. Every one of those is available to a class project
 -- which is what your week 7 assignment asks for in miniature.
 
-# Guest Lecture: Agent Sandboxes
+# Next Week: Agent Sandboxes
 
-## Agent Sandboxes (Guest Lecture) {.smaller}
-
-**Placeholder -- speaker and details to be announced.**
+## Why Sandboxes Come Next {.smaller}
 
 The thread it continues: everything today assumed the agent's tools were
 safe to run while we studied it. Once agents write and execute code, that
@@ -420,7 +420,7 @@ What to expect:
   trajectories replayable, and replayable trajectories are exactly what
   this lecture's loop feeds on
 
-*Slides for this segment arrive with the guest.*
+Week 9 covers this in full, with material from the guest lecture.
 
 ## Key Takeaways {.smaller}
 

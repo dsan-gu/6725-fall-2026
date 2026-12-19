@@ -1206,7 +1206,7 @@ Amit Arora
 <li>A cheaper model that needs 3 attempts and a human review costs more</li>
 <li>A pricier model that one-shots the task may be the bargain</li>
 </ul></li>
-<li>Define the task, measure <strong>end-to-end</strong>: tokens x calls x success rate</li>
+<li>Define the task, measure <strong>end-to-end</strong>: total cost of every call, divided by success rate</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href aria-label="1"></a>effective_cost = task_cost / success_rate</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
@@ -1467,7 +1467,7 @@ Amit Arora
 <li>p99 is what your angriest users see, and what the SLA is written against</li>
 </ul></li>
 <li>Tail latency worsens under load (queueing, batching effects); measure at realistic <strong>concurrency</strong>, not with one sequential client</li>
-<li>Agent pipelines compound tails: 5 sequential calls at p90 each is close to a coin flip of at least one slow step</li>
+<li>Agent pipelines compound tails: over 5 sequential calls, the chance that at least one is slower than its p90 is 41%</li>
 </ul>
 </section>
 <section id="benchmarking-methodology" class="slide level2 smaller">

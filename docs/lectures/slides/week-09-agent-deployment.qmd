@@ -379,7 +379,7 @@ is the taxi rank:
 - Start sandboxes **before anyone asks**: a pool of booted, empty boxes
   idles at the ready
 - A session grabs a warm box in under two seconds instead of waiting 10 to
-  30 for a cold microVM boot; the pool refills itself behind the demand
+  30 for a cold start; the pool refills itself behind the demand
 - This is how AgentCore can afford a microVM per session, and why the
   managed runtimes price per active session: the pool is their cost
 

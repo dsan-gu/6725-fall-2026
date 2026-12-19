@@ -1147,12 +1147,12 @@ Amit Arora
 <tr class="even">
 <td><strong>Structured</strong></td>
 <td>Tables, spreadsheets, databases</td>
-<td>Text-to-SQL (Week 8)</td>
+<td>Text-to-SQL (Week 4)</td>
 </tr>
 <tr class="odd">
 <td><strong>Graph</strong></td>
 <td>Entities and relationships</td>
-<td>Graph traversal (Week 8)</td>
+<td>Graph traversal (Week 4)</td>
 </tr>
 </tbody>
 </table>
@@ -1334,13 +1334,13 @@ revenue growth of 15%. The company attributed this growth to
 their new AI product line launched in Q2.&quot;</code></pre>
 <h3 id="results">Results</h3>
 <ul>
-<li><strong>49% reduction</strong> in failed retrievals with contextual embeddings alone</li>
-<li><strong>67% reduction</strong> when combined with reranking</li>
+<li><strong>35% reduction</strong> in failed retrievals with contextual embeddings alone</li>
+<li><strong>49% reduction</strong> with contextual BM25 added, <strong>67%</strong> with reranking on top</li>
 <li>Uses <strong>prompt caching</strong> to keep costs manageable (pennies per document)</li>
 </ul>
 <h3 id="key-insight">Key Insight</h3>
 <p>For knowledge bases under <strong>200K tokens</strong>, you may not need RAG at all – just put the entire context in the prompt window.</p>
-<p>Every token you put in context costs money, on every request. So be smart about <em>what</em> goes in and <em>how</em> you extract it from the source. For a huge document, a model running in an agent harness can say “I need these three facts” and call tools that grep and extract just the relevant pieces – pennies instead of dollars. That pattern is agentic RAG, coming later today.</p>
+<p>Every token you put in context costs money, on every request. So be smart about <em>what</em> goes in and <em>how</em> you extract it from the source. For a huge document, a model running in an agent harness can say “I need these three facts” and call tools that grep and extract just the relevant pieces – pennies instead of dollars. That pattern is agentic RAG, coming in Week 4.</p>
 <p>Source: <a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic Blog - Contextual Retrieval</a></p>
 </section>
 <section id="why-one-retriever-is-not-enough" class="slide level2">

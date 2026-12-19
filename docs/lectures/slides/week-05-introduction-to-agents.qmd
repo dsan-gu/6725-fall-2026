@@ -146,7 +146,7 @@ You pay a little more the first time, then a tenth of the price on every pass af
 
 ::: {.fragment}
 ::: {.def-callout}
-Summarizing old turns to reclaim room is called **compaction**, and this is its hidden cost: rewriting history changes the prefix, so the next call pays full price for all of it. Compaction is in the backup section; week 9 does the economics.
+Summarizing old turns to reclaim room is called **compaction**, and this is its hidden cost: rewriting history changes the prefix, so the next call pays full price for all of it. Compaction is in the backup section; week 12 does the economics.
 :::
 :::
 
@@ -209,7 +209,7 @@ The layer has no settled name. The three you will meet in print:
 Two words that do **not** mean this:
 
 - **Orchestrator** -- in [Anthropic's](https://www.anthropic.com/engineering/building-effective-agents) vocabulary the orchestrator is *a model* that decomposes a task and delegates to workers, not the code running the loop
-- **Runtime** -- that is the compute the agent runs on: a container, a VM, a serverless sandbox. A platform concern, and week 10's topic
+- **Runtime** -- that is the compute the agent runs on: a container, a VM, a serverless sandbox. A platform concern, and week 9's topic
 :::
 
 ::: {.fragment}
@@ -261,7 +261,7 @@ for _ in range(MAX_ITERATIONS):
 
 ## Reading the Loop {.smaller}
 
-Four passes through that `for` statement answer the question:
+Three passes through that `for` statement answer the question:
 
 | Pass | The model says | Your code does |
 |------|----------------|----------------|
@@ -532,7 +532,7 @@ Three different things got called "ReAct". They did not share a fate.
 | | Status in 2026 |
 |--|---------------|
 | **The prompt format** -- literally writing `Thought:` / `Action:` / `Observation:` into the prompt and parsing it back out of raw text | **Gone.** Native tool calling replaced string parsing, and reasoning models do the thought step internally |
-| **The control flow** -- reason, act, observe, repeat | **Universal.** It is the loop you wrote on slide 17. Every harness runs it |
+| **The control flow** -- reason, act, observe, repeat | **Universal.** It is the loop you wrote in "The Whole Agent, in 30 Lines". Every harness runs it |
 | **The explicit plan** -- commit to steps up front | **Alive, but moved.** It is a *tool* the model calls now, not a prompt scaffold |
 
 ::: {.fragment}
@@ -785,7 +785,7 @@ agents={
 
 - Other fields: `effort`, `skills`, `memory`, `maxTurns`, `permissionMode`, `disallowedTools`
 - **Claude decides when to call it**, by matching the task against `description`
-- Which means the lesson from slide 28 applies again: that description is a prompt, and a vague one gets your sub-agent ignored
+- Which means the lesson from "Tool Descriptions Are Prompts" applies again: that description is a prompt, and a vague one gets your sub-agent ignored
 
 ## What a Sub-Agent Actually Inherits {.smaller}
 
@@ -866,7 +866,7 @@ Sub-agents inside one process are function calls. Agents across an organization 
 - Contributed by Google, now hosted by the Linux Foundation; SDKs in Python, Go, JavaScript, Java, and .NET
 
 ::: {.def-callout}
-MCP connects an agent to tools and data. A2A connects an agent to other agents. Week 11 takes A2A apart the way today took the loop apart.
+MCP connects an agent to tools and data. A2A connects an agent to other agents. Week 10 takes A2A apart the way today took the loop apart.
 :::
 
 # When Agents Fail
@@ -983,7 +983,7 @@ Frameworks are worth it when they absorb engineering you would otherwise write. 
 :::
 :::
 
-- Deployment, runtimes, and governance are a platform concern -- week 10
+- Deployment, runtimes, and governance are a platform concern -- weeks 9 and 11
 
 ## Hands-on Lab {.smaller}
 

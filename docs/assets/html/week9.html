@@ -1412,7 +1412,7 @@ Amit Arora
 <p>The ladder’s cost is latency, and users feel seconds. The platform answer is the taxi rank:</p>
 <ul>
 <li>Start sandboxes <strong>before anyone asks</strong>: a pool of booted, empty boxes idles at the ready</li>
-<li>A session grabs a warm box in under two seconds instead of waiting 10 to 30 for a cold microVM boot; the pool refills itself behind the demand</li>
+<li>A session grabs a warm box in under two seconds instead of waiting 10 to 30 for a cold start; the pool refills itself behind the demand</li>
 <li>This is how AgentCore can afford a microVM per session, and why the managed runtimes price per active session: the pool is their cost</li>
 </ul>
 <p>The pattern to remember: when isolation is too slow, do not weaken the isolation; move the waiting to before the request.</p>

@@ -1075,7 +1075,7 @@ Amit Arora
 <li>A case study, end to end: a real agent, its real traces, a real failure, and the eval pipeline that turned the failure into a shipped improvement</li>
 <li>The artifacts up close: trace files, a labeled set with a held-out split, a measurement harness, a calibrated classifier, a regression suite</li>
 <li>What the whole thing cost, and why you can afford it</li>
-<li>Guest lecture: agent sandboxes</li>
+<li>Where this leads: agent sandboxes</li>
 <li>Where the week 7 assignment picks this up</li>
 </ul>
 </section>
@@ -1225,6 +1225,7 @@ Amit Arora
 <span id="cb3-8"><a href aria-label="8"></a>              <span class="dt">&quot;a&quot;</span><span class="fu">:</span> <span class="st">&quot;A mutex guards shared memory ...&quot;</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Follow-ups carry their history; 18 rows ask about connected servers; 9 ask about images. Small, real, labeled, and the hard tiers are in</li>
+<li>The results ahead use the first 153 rows (107 fit, 46 held out); the 9 image rows came later</li>
 </ul>
 </section>
 <section id="golden-set-discipline-the-split" class="slide level2 smaller">
@@ -1453,18 +1454,17 @@ Amit Arora
 <li><strong>One harness</strong> (<code>make router-eval</code>) that reruns in minutes on a laptop against a free local model</li>
 <li><strong>38 regression questions</strong> with code-checkable assertions</li>
 <li><strong>Zero LLM-judge spend</strong>: labels made every metric deterministic</li>
-<li><strong>Zero infrastructure</strong>: traces are files; the eval store is a JSONL per day</li>
+<li><strong>Zero infrastructure</strong>: traces are files; the eval store is one dated results file per run</li>
 </ul>
 <p>Evals are not a big-company luxury. The deciding factors were a failure worth naming, labels worth writing, and the discipline to tune on one set and report on another. Every one of those is available to a class project – which is what your week 7 assignment asks for in miniature.</p>
 </section></section>
 <section>
-<section id="guest-lecture-agent-sandboxes" class="title-slide slide level1 center">
-<h1>Guest Lecture: Agent Sandboxes</h1>
+<section id="next-week-agent-sandboxes" class="title-slide slide level1 center">
+<h1>Next Week: Agent Sandboxes</h1>
 
 </section>
-<section id="agent-sandboxes-guest-lecture" class="slide level2 smaller">
-<h2>Agent Sandboxes (Guest Lecture)</h2>
-<p><strong>Placeholder – speaker and details to be announced.</strong></p>
+<section id="why-sandboxes-come-next" class="slide level2 smaller">
+<h2>Why Sandboxes Come Next</h2>
 <p>The thread it continues: everything today assumed the agent’s tools were safe to run while we studied it. Once agents write and execute code, that assumption needs engineering of its own.</p>
 <p>What to expect:</p>
 <ul>
@@ -1472,7 +1472,7 @@ Amit Arora
 <li>The isolation toolbox: processes, containers, microVMs, and what each costs in startup time and fidelity</li>
 <li>What sandboxes change for evals: reproducible environments make trajectories replayable, and replayable trajectories are exactly what this lecture’s loop feeds on</li>
 </ul>
-<p><em>Slides for this segment arrive with the guest.</em></p>
+<p>Week 9 covers this in full, with material from the guest lecture.</p>
 </section>
 <section id="key-takeaways" class="slide level2 smaller">
 <h2>Key Takeaways</h2>

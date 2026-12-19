@@ -476,7 +476,7 @@ Six moves account for most of the gain:
 4. **Refine** -- change one thing at a time so you know what moved the number
 
 - Anthropic's [metaprompt notebook](https://colab.research.google.com/github/anthropics/claude-cookbooks/blob/main/misc/metaprompt.ipynb) gives you a first draft to critique
-- Systematic evaluation is a whole topic -- **Week 7: Evals, Observability, and Guardrails**
+- Systematic evaluation is a whole topic -- **Week 7: Evals and Observability** (guardrails follow in Week 11)
 
 ### Rule of thumb
 
@@ -785,8 +785,8 @@ Use plan mode for changes under `src/billing/`.
 
 | File | Answers the question |
 |------|----------------------|
-| `CLAUDE.md` | *How do we write code here?* -- Python style, typing, testing, logging, security |
-| `AGENTS.md` | *How do I build and ship this site?* -- render slides, build, preview, deploy |
+| `CLAUDE.md` | *Where are the rules?* -- one import line, `@AGENTS.md`, so Claude Code reads the same file |
+| `AGENTS.md` | *How do we write code and ship this site?* -- Python style, testing, security, render, build, deploy |
 
 ## Prompting Agents Is a Different Sport {.smaller}
 

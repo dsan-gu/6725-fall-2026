@@ -88,7 +88,7 @@ results; you rarely reproduce them.
 - What model benchmarks cannot tell you: anything about **your** data, your
   retrieval, your tools, or your prompts
 
-Week 9 (model selection and tokenomics) picks this thread back up. Today's
+Week 12 (model selection and tokenomics) picks this thread back up. Today's
 question is the other two layers: the system you built.
 
 ## What to Measure {.smaller}
@@ -323,7 +323,7 @@ three things:
 ## A Real Trajectory, Annotated {.smaller}
 
 The week 6 question: *"Send a slow_ping with 'patience' and 3 seconds, then
-a regular ping with 'done'. Report both echoes."* An actual run:
+a regular ping with 'done'. Report both echoes."* One actual run:
 
 | Step | What happened | Verdict |
 |------|---------------|---------|
@@ -405,6 +405,7 @@ week 6 agent, measured, not estimated:
 | Q2 (two pings) | 3 | 1,686 | 3.7s |
 | Q3 (slow_ping + ping) | 2 | 1,556 | 5.7s |
 
+- Q3 took 2 passes because this run put both tool calls in one turn
 - You computed this yourself in week 5: the token CSV and the billed/final
   ratio -- every pass resends the whole conversation, so steps compound cost
 - Efficiency evals set budgets: *this task class completes within N steps,
@@ -498,7 +499,8 @@ The math behind that gap: pass^k = $p^k$ decays fast in k.
 The published version of this gap: GPT-4o scored 61% pass@1 on τ-bench
 retail -- and 25% at pass^8. Capability and reliability are different
 numbers. Production runs the same task every day; it lives on the right side
-of the curve. Source: [τ-bench (Yao et al. 2024)](https://arxiv.org/abs/2406.12045)
+of the curve. ($p^k$ holds per task; an average over easy and hard tasks falls
+more slowly.) Source: [τ-bench (Yao et al. 2024)](https://arxiv.org/abs/2406.12045)
 
 ## Replay: Traces as Regression Suites {.smaller}
 

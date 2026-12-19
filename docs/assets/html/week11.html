@@ -1760,8 +1760,8 @@ Amit Arora
 <li>The design stance: assume injection <strong>succeeds</strong>, and make success worthless. That is why parts 1 and 2 came first</li>
 </ul>
 </section>
-<section id="code-a-rail-is-thirty-lines" class="slide level2 smaller">
-<h2>Code: a Rail Is Thirty Lines</h2>
+<section id="code-a-rail-is-twenty-lines" class="slide level2 smaller">
+<h2>Code: a Rail Is Twenty Lines</h2>
 <p>Strands exposes the loop’s lifecycle as hooks; a tool rail is a <code>HookProvider</code> that can cancel a call:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href aria-label="1"></a><span class="im">from</span> strands.hooks <span class="im">import</span> HookProvider, HookRegistry, BeforeToolCallEvent</span>
 <span id="cb6-2"><a href aria-label="2"></a></span>
@@ -1822,7 +1822,7 @@ Amit Arora
 </tbody>
 </table>
 <ul>
-<li>Notice what every row is: <strong>input and output</strong> rails. Tool rails – the agent-specific part – are still yours to build, which is exactly what the lab does</li>
+<li>Notice what every row is: <strong>input and output</strong> rails. Tool rails – the agent-specific part – come from a gateway policy (Policy in AgentCore) or from hooks you write, which is what the lab does</li>
 <li>Buying a rail does not outsource the threshold decision; that stays a product call</li>
 </ul>
 </section>

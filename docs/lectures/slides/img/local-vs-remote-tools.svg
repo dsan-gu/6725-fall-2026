@@ -42,7 +42,7 @@
 
 <rect x="490" y="220" width="400" height="56" rx="7" fill="#eff6ff" stroke="#1e40af" stroke-width="1.5"/>
 <text x="506" y="242" font-size="13" font-weight="bold" fill="#1e40af">Remote tool: another team's agent</text>
-<text x="506" y="263" font-size="12" fill="#374151">now you need a protocol for agents (A2A, week 11)</text>
+<text x="506" y="263" font-size="12" fill="#374151">now you need a protocol for agents (A2A, weeks 6 and 10)</text>
 
 <text x="690" y="300" font-size="12" fill="#374151" text-anchor="middle">Latency, auth, rate limits, retries, and someone else's uptime.</text>
 <text x="690" y="316" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">The model cannot tell the difference. Only your harness knows.</text>

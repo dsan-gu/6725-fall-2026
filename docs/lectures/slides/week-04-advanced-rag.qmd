@@ -197,7 +197,7 @@ What makes the model write *correct* SQL against *your* schema:
 - **Guardrails, non-negotiable**: read-only credentials, allow-listed tables, statement validation before execution -- the model writes queries, it never gets write access
 
 ::: {.hot-callout}
-**The vocabulary gap**: "revenue" might be `SUM(line_total) WHERE status='closed'` -- mapping business terms to data is the semantic-layer problem. This is one of the hottest things in AI in the fall of 2026, if not *the* hottest. The mapping is called an **ontology**, and it is what creates a **context layer** over your data. Week 8 is devoted to it.
+**The vocabulary gap**: "revenue" might be `SUM(line_total) WHERE status='closed'` -- mapping business terms to data is the semantic-layer problem. This is one of the hottest things in AI in the fall of 2026, if not *the* hottest. The mapping is called an **ontology**, and it is what creates a **context layer** over your data. Week 12 takes it apart.
 :::
 
 ## SQL RAG: Tools and Reading {.smaller}
@@ -219,7 +219,7 @@ Reading:
 
 ![](img/graph-rag.svg){height=290 fig-align="center"}
 
-Built by extracting entities and relations from documents into a graph (Neo4j, Amazon Neptune, [Microsoft GraphRAG](https://www.microsoft.com/en-us/research/project/graphrag/)). Wins on **multi-hop** questions over connected data; costs an extraction pipeline you must build and maintain. Week 8 covers this in full, with ontologies and the semantic layer.
+Built by extracting entities and relations from documents into a graph (Neo4j, Amazon Neptune, [Microsoft GraphRAG](https://www.microsoft.com/en-us/research/project/graphrag/)). Wins on **multi-hop** questions over connected data; costs an extraction pipeline you must build and maintain. Week 12 comes back to this, with ontologies and the semantic layer.
 
 
 ## Graph RAG in Practice {.smaller}
@@ -228,7 +228,7 @@ Built by extracting entities and relations from documents into a graph (Neo4j, A
 - **Two retrieval modes** (Microsoft GraphRAG's split):
   - **Local search**: start at an entity, walk its neighborhood -- "who did Bohr work with?"
   - **Global search**: pre-summarized **communities** (clusters of related entities) answer corpus-wide questions -- "what are the main research themes?" -- which vector RAG cannot do at all
-- **The temporal twist**: [Graphiti](https://github.com/getzep/graphiti) builds the graph **incrementally as facts arrive**, with validity intervals on every edge -- facts that change over time stay correct, which is why it has become the standard for **agent memory** (Week 5)
+- **The temporal twist**: [Graphiti](https://github.com/getzep/graphiti) builds the graph **incrementally as facts arrive**, with validity intervals on every edge -- facts that change over time stay correct, which is why it has become the standard for **agent memory** (Week 10)
 - **The honest trade**: better multi-hop and corpus-wide answers, at the cost of an extraction pipeline you build, pay for, and keep in sync with the source data
 
 ## Graph RAG: Tools and Reading {.smaller}
@@ -270,7 +270,7 @@ RETURN q.name
 [Kuzu](https://github.com/kuzudb/kuzu) -- the embedded "SQLite of graphs,"
 acquired by Apple in 2025 with the repo archived but still pip-installable --
 and [LadybugDB](https://github.com/ColinLeeo/kuzu), its community fork.
-Hands-on in Week 8, with ontologies and the semantic layer.
+More in Week 12, with ontologies and the semantic layer.
 
 # Agentic RAG
 
@@ -438,7 +438,7 @@ Single-pass retrieval often misses. Agentic RAG **loops**:
 - Answer quality matters more than latency
 - You already have an agent -- retrieval becomes **just another tool**
 
-That last point is the bridge to Part 2: agents need a **standard way to reach tools and data**. Enter MCP.
+That last point is the bridge to the next two weeks: agents need a **standard way to reach tools and data**. Enter MCP.
 
 ---
 
@@ -455,8 +455,8 @@ That last point is the bridge to Part 2: agents need a **standard way to reach t
 
 - **Week 4 -- Agentic RAG** (today): retrieval driven by a model in a loop
 - **Week 5 -- Introduction to Agents**: the loop and the harness that runs it, tool use, context engineering, planning, memory, multi-agent patterns
-- **Week 6 -- MCP**: expose your data and tools through Model Context Protocol servers
-- **Week 11 -- A2A**: agent-to-agent protocols and cross-agent interoperability
+- **Week 6 -- MCP and A2A**: expose your data and tools through Model Context Protocol servers
+- **Week 10 -- A2A in depth**: agent-to-agent protocols and cross-agent interoperability
 - Everything builds on today's foundations: retrieval + tool use + the agent loop
 
 ## References {.smaller}

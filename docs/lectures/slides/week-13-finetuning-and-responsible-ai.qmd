@@ -33,7 +33,7 @@ Two topics finish the technical arc before next week's project presentations:
 ## Where Week 12 Left Us {.smaller}
 
 - Week 12 showed that routing routine traffic from a frontier API to a small
-  open-weight model cuts cost-per-task by an order of magnitude
+  model cuts spend far more than prompt tweaking does
 - Out of the box, a 4B or 8B model often misses strict schemas, domain
   shorthand, or subtle tool-calling rules
 - **Fine-tuning** closes that gap: you take open weights someone else spent
@@ -108,7 +108,7 @@ Every LoRA config exposes the same four parameters:
 
 | Knob | Typical value | What it controls |
 |------|---------------|------------------|
-| `r` (rank) | `8`, `16`, `32`, `64` | Width of the bottleneck (`A` is `d x r`, `B` is `r x k`). Higher `r` adds capacity and memory; `16` handles most narrow tasks |
+| `r` (rank) | `8`, `16`, `32`, `64` | Width of the bottleneck (for a `d x k` layer, `A` is `r x k` and `B` is `d x r`). Higher `r` adds capacity and memory; `16` handles most narrow tasks |
 | `lora_alpha` | `16` or `32` (often `2 * r`) | Scaling multiplier (`alpha / r`) applied to `BAx` so adapter updates stay balanced when you try a new rank |
 | `target_modules` | Attention + multi-layer perceptron (MLP) | Which linear layers get adapters (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`) |
 | `lora_dropout` | `0.0` to `0.05` | Zeros random adapter activations during training to curb overfitting on small datasets |
@@ -149,7 +149,7 @@ two ways to serve it:
 ::: {.column width="48%"}
 ### Path A: Merge and Serve
 
-- Compute $W = W_0 + BA$ offline and save a standard checkpoint
+- Compute $W = W_0 + \frac{\alpha}{r} BA$ offline and save a standard checkpoint
 - Serve on vLLM, SGLang, or Ollama (after GGUF conversion)
 - **Zero latency overhead** -- matrix shapes match the original base model
 - Best when one application owns the whole endpoint
